@@ -1109,9 +1109,10 @@
     (function() {
       "use strict";
 
-      var STORAGE_KEY = "psb_executive_pricing_sim_v23";
-      var BASELINE_KEY = "psb_executive_pricing_baseline_v23";
+      var STORAGE_KEY = "psb_executive_pricing_sim_v24";
+      var BASELINE_KEY = "psb_executive_pricing_baseline_v24";
       var FALLBACK_KEYS = [
+        "psb_executive_pricing_sim_v23",
         "psb_executive_pricing_sim_v22",
         "psb_executive_pricing_sim_v21",
         "psb_executive_pricing_sim_v20",
@@ -1403,26 +1404,30 @@
       }
 
       function updateAvatars() {
-        var el = document.getElementById("headerAvatar");
-        if (el) el.innerHTML = renderAvatarMarkup();
+        try {
+          var el = document.getElementById("headerAvatar");
+          if (el) el.innerHTML = renderAvatarMarkup();
+        } catch (e) {}
       }
 
       function renderLogoControls() {
-        var h = clampLogoHeight(state.logoHeight);
-        var slider = document.getElementById("logoHeightSlider");
-        var inp = document.getElementById("logoHeightInput");
-        if (slider && document.activeElement !== slider) slider.value = Math.max(24, Math.min(150, h));
-        if (inp && document.activeElement !== inp) inp.value = h;
-        var chip = document.getElementById("logoPreviewChip");
-        if (!chip) return;
-        if (state.logoDataUrl) {
-          var previewH = Math.min(56, Math.max(20, Math.round(h * 0.7)));
-          chip.innerHTML =
-            '<img src="' + state.logoDataUrl + '" alt="Logo" style="height:' + previewH + 'px; width:auto; object-fit:contain; display:block;" />' +
-            '<span style="font-size:11.5px; font-weight:600; color:var(--navy);">' + h + ' px</span>';
-        } else {
-          chip.innerHTML = '<span style="font-size:12px; color:var(--muted);">Brak logo (' + h + ' px)</span>';
-        }
+        try {
+          var h = clampLogoHeight(state.logoHeight);
+          var slider = document.getElementById("logoHeightSlider");
+          var inp = document.getElementById("logoHeightInput");
+          if (slider && document.activeElement !== slider) slider.value = Math.max(24, Math.min(150, h));
+          if (inp && document.activeElement !== inp) inp.value = h;
+          var chip = document.getElementById("logoPreviewChip");
+          if (!chip) return;
+          if (state.logoDataUrl) {
+            var previewH = Math.min(56, Math.max(20, Math.round(h * 0.7)));
+            chip.innerHTML =
+              '<img src="' + state.logoDataUrl + '" alt="Logo" style="height:' + previewH + 'px; width:auto; object-fit:contain; display:block;" />' +
+              '<span style="font-size:11.5px; font-weight:600; color:var(--navy);">' + h + ' px</span>';
+          } else {
+            chip.innerHTML = '<span style="font-size:12px; color:var(--muted);">Brak logo (' + h + ' px)</span>';
+          }
+        } catch (e) {}
       }
 
       function renderHeaderLogoOnly() {
@@ -1434,470 +1439,501 @@
       }
 
       function renderRateControls() {
-        var inp = document.getElementById("hourlyRateInput");
-        var slider = document.getElementById("hourlyRateSlider");
-        if (inp && document.activeElement !== inp) inp.value = state.hourlyRate;
-        if (slider && document.activeElement !== slider) slider.value = Math.max(150, Math.min(600, state.hourlyRate));
-        document.querySelectorAll(".rate-preset-btn").forEach(function(btn) {
-          btn.classList.toggle("active", Number(btn.getAttribute("data-rate")) === Number(state.hourlyRate));
-        });
+        try {
+          var inp = document.getElementById("hourlyRateInput");
+          var slider = document.getElementById("hourlyRateSlider");
+          if (inp && document.activeElement !== inp) inp.value = state.hourlyRate;
+          if (slider && document.activeElement !== slider) slider.value = Math.max(150, Math.min(600, state.hourlyRate));
+          document.querySelectorAll(".rate-preset-btn").forEach(function(btn) {
+            btn.classList.toggle("active", Number(btn.getAttribute("data-rate")) === Number(state.hourlyRate));
+          });
+        } catch (e) {}
       }
 
       function renderKPIs() {
-        var t = calcTotals();
-        var plan = getActivePaymentPlan();
-        var tranchesStr = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
+        try {
+          var t = calcTotals();
+          var plan = getActivePaymentPlan();
+          var tranchesStr = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
 
-        document.getElementById("kpiCatalog").textContent = fmtPLN(t.catalogTotal);
-        document.getElementById("kpiCatalogSub").textContent = fmtHours(t.totalHours) + " x " + fmtPLN(t.rate) + "/h";
-        document.getElementById("kpiDiscount").textContent = t.discountPln > 0 ? "-" + fmtPLN(t.discountPln) : "0,00 zł";
-        document.getElementById("kpiDiscountSub").textContent = (state.discountName || "Rabat") + " (" + t.pct + "%)";
-        document.getElementById("kpiFinal").textContent = fmtPLN(t.finalTotal);
-        document.getElementById("kpiFinalSub").textContent = "Efektywnie: " + fmtPLN(t.effectiveRate) + "/h";
-        document.getElementById("kpiPayment").textContent = plan.title;
-        document.getElementById("kpiPaymentSub").textContent = tranchesStr;
+          document.getElementById("kpiCatalog").textContent = fmtPLN(t.catalogTotal);
+          document.getElementById("kpiCatalogSub").textContent = fmtHours(t.totalHours) + " x " + fmtPLN(t.rate) + "/h";
+          document.getElementById("kpiDiscount").textContent = t.discountPln > 0 ? "-" + fmtPLN(t.discountPln) : "0,00 zł";
+          document.getElementById("kpiDiscountSub").textContent = (state.discountName || "Rabat") + " (" + t.pct + "%)";
+          document.getElementById("kpiFinal").textContent = fmtPLN(t.finalTotal);
+          document.getElementById("kpiFinalSub").textContent = "Efektywnie: " + fmtPLN(t.effectiveRate) + "/h";
+          document.getElementById("kpiPayment").textContent = plan.title;
+          document.getElementById("kpiPaymentSub").textContent = tranchesStr;
+        } catch (e) {}
       }
 
       function renderModulesTable() {
-        var t = calcTotals();
-        var tbody = document.getElementById("modulesTableBody");
-        var html = state.modules.map(function(m, idx) {
-          var cat = (Number(m.hours) || 0) * t.rate;
-          var after = Math.max(0, cat * (1 - t.pct / 100));
-          return (
-            '<tr>' +
-              '<td><input type="text" value="' + escapeHtml(m.name) + '" oninput="PSBApp.setModuleName(' + idx + ', this.value)" /></td>' +
-              '<td class="center">' +
-                '<div class="stepper">' +
-                  '<button type="button" class="stepper-btn" onclick="PSBApp.stepModule(' + idx + ', -0.5)">-</button>' +
-                  '<span class="stepper-val">' + fmtHours(m.hours) + '</span>' +
-                  '<button type="button" class="stepper-btn" onclick="PSBApp.stepModule(' + idx + ', 0.5)">+</button>' +
-                '</div>' +
-              '</td>' +
-              '<td class="num">' + fmtPLN(cat) + '</td>' +
+        try {
+          var t = calcTotals();
+          var tbody = document.getElementById("modulesTableBody");
+          if (!tbody) return;
+          var html = state.modules.map(function(m, idx) {
+            var cat = (Number(m.hours) || 0) * t.rate;
+            var after = Math.max(0, cat * (1 - t.pct / 100));
+            return (
+              '<tr>' +
+                '<td><input type="text" value="' + escapeHtml(m.name) + '" oninput="PSBApp.setModuleName(' + idx + ', this.value)" /></td>' +
+                '<td class="center">' +
+                  '<div class="stepper">' +
+                    '<button type="button" class="stepper-btn" onclick="PSBApp.stepModule(' + idx + ', -0.5)">-</button>' +
+                    '<span class="stepper-val">' + fmtHours(m.hours) + '</span>' +
+                    '<button type="button" class="stepper-btn" onclick="PSBApp.stepModule(' + idx + ', 0.5)">+</button>' +
+                  '</div>' +
+                '</td>' +
+                '<td class="num">' + fmtPLN(cat) + '</td>' +
+                '<td class="num">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+                '<td class="num green-text">' + fmtPLN(after) + '</td>' +
+                '<td class="center"><button type="button" class="btn-danger-ghost" onclick="PSBApp.removeModule(' + idx + ')">Usuń</button></td>' +
+              '</tr>'
+            );
+          }).join("");
+
+          html += (
+            '<tr class="total-row">' +
+              '<td>ŁĄCZNIE</td>' +
+              '<td class="center">' + fmtHours(t.totalHours) + '</td>' +
+              '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
               '<td class="num">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
-              '<td class="num green-text">' + fmtPLN(after) + '</td>' +
-              '<td class="center"><button type="button" class="btn-danger-ghost" onclick="PSBApp.removeModule(' + idx + ')">Usuń</button></td>' +
+              '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
+              '<td></td>' +
             '</tr>'
           );
-        }).join("");
-
-        html += (
-          '<tr class="total-row">' +
-            '<td>ŁĄCZNIE</td>' +
-            '<td class="center">' + fmtHours(t.totalHours) + '</td>' +
-            '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
-            '<td class="num">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
-            '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
-            '<td></td>' +
-          '</tr>'
-        );
-        tbody.innerHTML = html;
+          tbody.innerHTML = html;
+        } catch (e) {}
       }
 
       function renderProfitabilityTable() {
-        var t = calcTotals();
-        var rows = DISCOUNT_PRESETS.map(function(p) {
-          return {
-            name: p.name,
-            pct: p.pct,
-            isActive: state.discountPresetId === p.id,
-            handler: "PSBApp.selectDiscount('" + p.id + "')"
-          };
-        });
+        try {
+          var t = calcTotals();
+          var rows = DISCOUNT_PRESETS.map(function(p) {
+            return {
+              name: p.name,
+              pct: p.pct,
+              isActive: state.discountPresetId === p.id,
+              handler: "PSBApp.selectDiscount('" + p.id + "')"
+            };
+          });
 
-        var customPct = clampPct(state.customDiscountPct);
-        var customLabel = state.customDiscountName && state.customDiscountName.trim()
-          ? state.customDiscountName.trim()
-          : "Rabat indywidualny";
+          var customPct = clampPct(state.customDiscountPct);
+          var customLabel = state.customDiscountName && state.customDiscountName.trim()
+            ? state.customDiscountName.trim()
+            : "Rabat indywidualny";
 
-        rows.push({
-          name: customLabel + " (indywidualny)",
-          pct: customPct,
-          isActive: state.discountPresetId === "custom",
-          handler: "PSBApp.selectCustomDiscount()"
-        });
+          rows.push({
+            name: customLabel + " (indywidualny)",
+            pct: customPct,
+            isActive: state.discountPresetId === "custom",
+            handler: "PSBApp.selectCustomDiscount()"
+          });
 
-        document.getElementById("profitabilityTableBody").innerHTML = rows.map(function(r) {
-          var disc = t.catalogTotal * (r.pct / 100);
-          var fin = Math.max(0, t.catalogTotal - disc);
-          var eff = t.totalHours > 0 ? fin / t.totalHours : 0;
-          return (
-            '<tr style="' + (r.isActive ? "background:var(--navy-soft); font-weight:600;" : "") + '">' +
-              '<td>' + escapeHtml(r.name) + '</td>' +
-              '<td class="num">' + (r.pct > 0 ? "-" + r.pct + "%" : "0%") + '</td>' +
-              '<td class="num">' + (disc > 0 ? "-" + fmtPLN(disc) : "0,00 zł") + '</td>' +
-              '<td class="num green-text">' + fmtPLN(fin) + '</td>' +
-              '<td class="num">' + fmtPLN(eff) + '/h</td>' +
-              '<td class="center">' +
-                (r.isActive
-                  ? '<span style="font-size:12px; font-weight:700; color:var(--navy);">Aktywny</span>'
-                  : '<button type="button" onclick="' + r.handler + '">Wybierz</button>') +
-              '</td>' +
-            '</tr>'
-          );
-        }).join("");
+          document.getElementById("profitabilityTableBody").innerHTML = rows.map(function(r) {
+            var disc = t.catalogTotal * (r.pct / 100);
+            var fin = Math.max(0, t.catalogTotal - disc);
+            var eff = t.totalHours > 0 ? fin / t.totalHours : 0;
+            return (
+              '<tr style="' + (r.isActive ? "background:var(--navy-soft); font-weight:600;" : "") + '">' +
+                '<td>' + escapeHtml(r.name) + '</td>' +
+                '<td class="num">' + (r.pct > 0 ? "-" + r.pct + "%" : "0%") + '</td>' +
+                '<td class="num">' + (disc > 0 ? "-" + fmtPLN(disc) : "0,00 zł") + '</td>' +
+                '<td class="num green-text">' + fmtPLN(fin) + '</td>' +
+                '<td class="num">' + fmtPLN(eff) + '/h</td>' +
+                '<td class="center">' +
+                  (r.isActive
+                    ? '<span style="font-size:12px; font-weight:700; color:var(--navy);">Aktywny</span>'
+                    : '<button type="button" onclick="' + r.handler + '">Wybierz</button>') +
+                '</td>' +
+              '</tr>'
+            );
+          }).join("");
+        } catch (e) {}
       }
 
       function previewReverseCalc() {
-        var box = document.getElementById("reverseResultBox");
-        var inp = document.getElementById("reverseTargetInput");
-        if (!box || !inp) return;
-        if (inp.value === "") { box.style.display = "none"; return; }
-        var target = Math.max(0, parseFloat(inp.value) || 0);
-        var t = calcTotals();
-        if (t.catalogTotal <= 0) return;
-        var reqPct = Math.max(0, Math.min(100, Math.round((1 - target / t.catalogTotal) * 100)));
-        var effRate = t.totalHours > 0 ? target / t.totalHours : 0;
-        box.style.display = "block";
-        box.innerHTML = "Wymagany rabat: <strong>" + reqPct + "%</strong> &nbsp;|&nbsp; Efektywna stawka: <strong>" + fmtPLN(effRate) + "/h</strong>";
+        try {
+          var box = document.getElementById("reverseResultBox");
+          var inp = document.getElementById("reverseTargetInput");
+          if (!box || !inp) return;
+          if (inp.value === "") { box.style.display = "none"; return; }
+          var target = Math.max(0, parseFloat(inp.value) || 0);
+          var t = calcTotals();
+          if (t.catalogTotal <= 0) return;
+          var reqPct = Math.max(0, Math.min(100, Math.round((1 - target / t.catalogTotal) * 100)));
+          var effRate = t.totalHours > 0 ? target / t.totalHours : 0;
+          box.style.display = "block";
+          box.innerHTML = "Wymagany rabat: <strong>" + reqPct + "%</strong> &nbsp;|&nbsp; Efektywna stawka: <strong>" + fmtPLN(effRate) + "/h</strong>";
+        } catch (e) {}
       }
 
       function renderDiscountSection() {
-        var grid = document.getElementById("discountPresetsGrid");
-        grid.innerHTML = DISCOUNT_PRESETS.map(function(p) {
-          var isActive = state.discountPresetId === p.id;
-          return (
-            '<div class="choice-card ' + (isActive ? "active" : "") + '" onclick="PSBApp.selectDiscount('' + p.id + '')">' +
-              '<div class="choice-head">' +
-                '<span class="choice-title">' + escapeHtml(p.name) + '</span>' +
-                '<span class="choice-badge">' + p.pct + '%</span>' +
-              '</div>' +
-              '<div class="choice-desc">' + escapeHtml(p.desc) + '</div>' +
-            '</div>'
-          );
-        }).join("");
+        try {
+          var grid = document.getElementById("discountPresetsGrid");
+          if (grid) {
+            grid.innerHTML = DISCOUNT_PRESETS.map(function(p) {
+              var isActive = state.discountPresetId === p.id;
+              return (
+                '<div class="choice-card ' + (isActive ? "active" : "") + '" onclick="PSBApp.selectDiscount(\'' + p.id + '\')">' +
+                  '<div class="choice-head">' +
+                    '<span class="choice-title">' + escapeHtml(p.name) + '</span>' +
+                    '<span class="choice-badge">' + p.pct + '%</span>' +
+                  '</div>' +
+                  '<div class="choice-desc">' + escapeHtml(p.desc) + '</div>' +
+                '</div>'
+              );
+            }).join("");
+          }
 
-        var numInp = document.getElementById("customDiscountInput");
-        var slider = document.getElementById("customDiscountSlider");
-        var nameInp = document.getElementById("discountNameInput");
-        var sliderVal = state.discountPresetId === "custom" ? clampPct(state.customDiscountPct) : clampPct(state.discountPct);
+          var numInp = document.getElementById("customDiscountInput");
+          var slider = document.getElementById("customDiscountSlider");
+          var nameInp = document.getElementById("discountNameInput");
+          var sliderVal = state.discountPresetId === "custom" ? clampPct(state.customDiscountPct) : clampPct(state.discountPct);
 
-        if (numInp && document.activeElement !== numInp) numInp.value = sliderVal;
-        if (slider && document.activeElement !== slider) slider.value = sliderVal;
-        if (nameInp && document.activeElement !== nameInp) nameInp.value = state.discountName;
+          if (numInp && document.activeElement !== numInp) numInp.value = sliderVal;
+          if (slider && document.activeElement !== slider) slider.value = sliderVal;
+          if (nameInp && document.activeElement !== nameInp) nameInp.value = state.discountName;
 
-        renderProfitabilityTable();
-        previewReverseCalc();
+          renderProfitabilityTable();
+          previewReverseCalc();
+        } catch (e) {}
       }
 
       function renderPaymentPlans() {
-        var t = calcTotals();
-        var grid = document.getElementById("paymentPlansGrid");
-        grid.innerHTML = PAYMENT_PLANS.map(function(plan) {
-          var isActive = state.paymentPlanId === plan.id;
-          var amts = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
-          return (
-            '<div class="choice-card ' + (isActive ? "active" : "") + '" onclick="PSBApp.selectPayment('' + plan.id + '')">' +
-              '<div class="choice-title" style="margin-bottom:4px;">' + escapeHtml(plan.title) + '</div>' +
-              '<div class="choice-desc">' + escapeHtml(plan.desc) + '</div>' +
-              '<div class="choice-amount">' + amts + '</div>' +
-            '</div>'
-          );
-        }).join("");
+        try {
+          var t = calcTotals();
+          var grid = document.getElementById("paymentPlansGrid");
+          if (!grid) return;
+          grid.innerHTML = PAYMENT_PLANS.map(function(plan) {
+            var isActive = state.paymentPlanId === plan.id;
+            var amts = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
+            return (
+              '<div class="choice-card ' + (isActive ? "active" : "") + '" onclick="PSBApp.selectPayment(\'' + plan.id + '\')">' +
+                '<div class="choice-title" style="margin-bottom:4px;">' + escapeHtml(plan.title) + '</div>' +
+                '<div class="choice-desc">' + escapeHtml(plan.desc) + '</div>' +
+                '<div class="choice-amount">' + amts + '</div>' +
+              '</div>'
+            );
+          }).join("");
+        } catch (e) {}
       }
 
       function renderStagesEditor() {
-        var lbl = document.getElementById("stagesToggleLabel");
-        if (lbl) lbl.textContent = "Pokaż „Harmonogram realizacji (" + pluralEtapy(state.stages.length) + ")”";
-        var cont = document.getElementById("stagesEditorContainer");
-        if (!state.stages.length) {
-          cont.innerHTML = '<div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Brak etapów. Kliknij „+ Dodaj etap”, aby dodać pierwszą pozycję.</div>';
-          return;
-        }
-        cont.innerHTML = state.stages.map(function(st, idx) {
-          return (
-            '<div class="stage-editor-row">' +
-              '<input type="text" value="' + escapeHtml(st.label) + '" oninput="PSBApp.setStageField(' + idx + ', 'label', this.value)" />' +
-              '<input type="text" value="' + escapeHtml(st.desc) + '" oninput="PSBApp.setStageField(' + idx + ', 'desc', this.value)" />' +
-              '<input type="text" value="' + escapeHtml(st.time) + '" oninput="PSBApp.setStageField(' + idx + ', 'time', this.value)" />' +
-              '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeStage(' + idx + ')">Usuń</button>' +
-            '</div>'
-          );
-        }).join("");
+        try {
+          var lbl = document.getElementById("stagesToggleLabel");
+          if (lbl) lbl.textContent = "Pokaż „Harmonogram realizacji (" + pluralEtapy(state.stages.length) + ")”";
+          var cont = document.getElementById("stagesEditorContainer");
+          if (!cont) return;
+          if (!state.stages.length) {
+            cont.innerHTML = '<div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Brak etapów. Kliknij „+ Dodaj etap”, aby dodać pierwszą pozycję.</div>';
+            return;
+          }
+          cont.innerHTML = state.stages.map(function(st, idx) {
+            return (
+              '<div class="stage-editor-row">' +
+                '<input type="text" value="' + escapeHtml(st.label) + '" oninput="PSBApp.setStageField(' + idx + ', \'label\', this.value)" />' +
+                '<input type="text" value="' + escapeHtml(st.desc) + '" oninput="PSBApp.setStageField(' + idx + ', \'desc\', this.value)" />' +
+                '<input type="text" value="' + escapeHtml(st.time) + '" oninput="PSBApp.setStageField(' + idx + ', \'time\', this.value)" />' +
+                '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeStage(' + idx + ')">Usuń</button>' +
+              '</div>'
+            );
+          }).join("");
+        } catch (e) {}
       }
 
       function renderSupportEditor() {
-        var cont = document.getElementById("supportEditorContainer");
-        cont.innerHTML = state.supportTerms.map(function(txt, idx) {
-          return (
-            '<div class="list-editor-row">' +
-              '<div class="list-num">' + (idx + 1) + '.</div>' +
-              '<textarea oninput="PSBApp.setSupportTerm(' + idx + ', this.value)">' + escapeHtml(txt) + '</textarea>' +
-              '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeSupport(' + idx + ')">Usuń</button>' +
-            '</div>'
-          );
-        }).join("");
+        try {
+          var cont = document.getElementById("supportEditorContainer");
+          if (!cont) return;
+          cont.innerHTML = state.supportTerms.map(function(txt, idx) {
+            return (
+              '<div class="list-editor-row">' +
+                '<div class="list-num">' + (idx + 1) + '.</div>' +
+                '<textarea oninput="PSBApp.setSupportTerm(' + idx + ', this.value)">' + escapeHtml(txt) + '</textarea>' +
+                '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeSupport(' + idx + ')">Usuń</button>' +
+              '</div>'
+            );
+          }).join("");
+        } catch (e) {}
       }
 
       function renderRodoEditor() {
-        var cont = document.getElementById("rodoEditorContainer");
-        cont.innerHTML = state.rodoItems.map(function(txt, idx) {
-          return (
-            '<div class="list-editor-row">' +
-              '<div class="list-num">' + (idx + 1) + '.</div>' +
-              '<textarea oninput="PSBApp.setRodoItem(' + idx + ', this.value)">' + escapeHtml(txt) + '</textarea>' +
-              '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeRodo(' + idx + ')">Usuń</button>' +
-            '</div>'
-          );
-        }).join("");
+        try {
+          var cont = document.getElementById("rodoEditorContainer");
+          if (!cont) return;
+          cont.innerHTML = state.rodoItems.map(function(txt, idx) {
+            return (
+              '<div class="list-editor-row">' +
+                '<div class="list-num">' + (idx + 1) + '.</div>' +
+                '<textarea oninput="PSBApp.setRodoItem(' + idx + ', this.value)">' + escapeHtml(txt) + '</textarea>' +
+                '<button type="button" class="btn-danger-ghost" onclick="PSBApp.removeRodo(' + idx + ')">Usuń</button>' +
+              '</div>'
+            );
+          }).join("");
+        } catch (e) {}
       }
 
       function renderTermsInputs() {
-        var setIfIdle = function(id, val) {
-          var el = document.getElementById(id);
-          if (el && document.activeElement !== el) el.value = val;
-        };
-        setIfIdle("projectNameInput", state.projectName);
-        setIfIdle("clientNameInput", state.clientName);
-        setIfIdle("issueDateInput", state.issueDate);
-        setIfIdle("validityInput", state.validity);
-        setIfIdle("paymentTermInput", state.paymentTerm);
-        setIfIdle("extraRateInput", state.extraRate);
-        setIfIdle("execSummaryInput", state.execSummary);
-        setIfIdle("nextStepInput", state.nextStepText);
-        document.getElementById("settlementFormSelect").value = state.settlementForm;
-        document.getElementById("showHoursOnOfferChk").checked = !!state.showHoursOnOffer;
-        document.getElementById("showSummaryChk").checked = !!state.showSummary;
-        document.getElementById("showStagesChk").checked = !!state.showStages;
-        document.getElementById("showRodoChk").checked = !!state.showRodo;
-        document.getElementById("showNextStepChk").checked = !!state.showNextStep;
+        try {
+          var setIfIdle = function(id, val) {
+            var el = document.getElementById(id);
+            if (el && document.activeElement !== el) el.value = val;
+          };
+          setIfIdle("projectNameInput", state.projectName);
+          setIfIdle("clientNameInput", state.clientName);
+          setIfIdle("issueDateInput", state.issueDate);
+          setIfIdle("validityInput", state.validity);
+          setIfIdle("paymentTermInput", state.paymentTerm);
+          setIfIdle("extraRateInput", state.extraRate);
+          setIfIdle("execSummaryInput", state.execSummary);
+          setIfIdle("nextStepInput", state.nextStepText);
+          document.getElementById("settlementFormSelect").value = state.settlementForm;
+          document.getElementById("showHoursOnOfferChk").checked = !!state.showHoursOnOffer;
+          document.getElementById("showSummaryChk").checked = !!state.showSummary;
+          document.getElementById("showStagesChk").checked = !!state.showStages;
+          document.getElementById("showRodoChk").checked = !!state.showRodo;
+          document.getElementById("showNextStepChk").checked = !!state.showNextStep;
 
-        renderLogoControls();
-        renderPaymentPlans();
-        renderStagesEditor();
-        renderSupportEditor();
-        renderRodoEditor();
+          renderLogoControls();
+          renderPaymentPlans();
+          renderStagesEditor();
+          renderSupportEditor();
+          renderRodoEditor();
+        } catch (e) {}
       }
 
       function renderOffer() {
-        var t = calcTotals();
-        var plan = getActivePaymentPlan();
-        var trancheAmts = calcTrancheAmounts(plan, t.finalTotal);
-        var secNum = 1;
-        var avatarHtml = '<div class="a4-avatar">' + renderAvatarMarkup() + '</div>';
-        var headerLogoHtml = renderHeaderLogoOnly();
+        try {
+          var t = calcTotals();
+          var plan = getActivePaymentPlan();
+          var trancheAmts = calcTrancheAmounts(plan, t.finalTotal);
+          var secNum = 1;
+          var avatarHtml = '<div class="a4-avatar">' + renderAvatarMarkup() + '</div>';
+          var headerLogoHtml = renderHeaderLogoOnly();
 
-        var p1 = (
-          '<div>' +
-            '<div class="a4-head">' +
-              '<div class="a4-head-left">' +
-                avatarHtml +
-                '<div>' +
-                  '<div style="font-size:17px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
-                  '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
+          var p1 = (
+            '<div>' +
+              '<div class="a4-head">' +
+                '<div class="a4-head-left">' +
+                  avatarHtml +
+                  '<div>' +
+                    '<div style="font-size:17px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
+                    '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
+                  '</div>' +
                 '</div>' +
+                headerLogoHtml +
               '</div>' +
-              headerLogoHtml +
-            '</div>' +
-            '<div class="a4-meta-box">' +
-              '<div class="a4-meta-left">' +
-                '<div><div class="a4-meta-lbl">Projekt</div><div class="a4-meta-val">' + escapeHtml(state.projectName) + '</div></div>' +
-                '<div><div class="a4-meta-lbl">Klient</div><div class="a4-meta-val">' + escapeHtml(state.clientName) + '</div></div>' +
-              '</div>' +
-              '<div class="a4-meta-right">' +
-                '<div class="a4-doc-type">OFERTA HANDLOWA</div>' +
-                '<div>Data wystawienia: <strong>' + escapeHtml(fmtDatePL(state.issueDate)) + '</strong></div>' +
-                '<div>Ważność oferty: <strong>' + escapeHtml(state.validity) + '</strong></div>' +
-              '</div>' +
-            '</div>'
-        );
-
-        if (state.showSummary && state.execSummary.trim()) {
-          p1 += (
-            '<div class="a4-exec-box">' +
-              '<div class="a4-sec-title" style="margin-bottom:6px;">Podsumowanie zarządcze i cel wdrożenia</div>' +
-              '<div class="a4-prose">' + escapeHtml(state.execSummary) + '</div>' +
-            '</div>'
+              '<div class="a4-meta-box">' +
+                '<div class="a4-meta-left">' +
+                  '<div><div class="a4-meta-lbl">Projekt</div><div class="a4-meta-val">' + escapeHtml(state.projectName) + '</div></div>' +
+                  '<div><div class="a4-meta-lbl">Klient</div><div class="a4-meta-val">' + escapeHtml(state.clientName) + '</div></div>' +
+                '</div>' +
+                '<div class="a4-meta-right">' +
+                  '<div class="a4-doc-type">OFERTA HANDLOWA</div>' +
+                  '<div>Data wystawienia: <strong>' + escapeHtml(fmtDatePL(state.issueDate)) + '</strong></div>' +
+                  '<div>Ważność oferty: <strong>' + escapeHtml(state.validity) + '</strong></div>' +
+                '</div>' +
+              '</div>'
           );
-        }
 
-        var showH = !!state.showHoursOnOffer;
-        p1 += (
-          '<div class="a4-section">' +
-            '<div class="a4-sec-title">' + (secNum++) + '. Zakres prac i moduły wdrożenia</div>' +
-            '<table class="a4-table">' +
-              '<thead><tr>' +
-                '<th>Moduł</th>' +
-                (showH ? '<th class="num">Czas</th>' : '') +
-                '<th class="num">Wartość katalogowa</th>' +
-                '<th class="num">Rabat</th>' +
-                '<th class="num">Wartość po rabacie</th>' +
-              '</tr></thead>' +
-              '<tbody>' +
-                state.modules.map(function(m) {
-                  var cat = (Number(m.hours) || 0) * t.rate;
-                  var after = Math.max(0, cat * (1 - t.pct / 100));
-                  return (
-                    '<tr>' +
-                      '<td>' + escapeHtml(m.name) + '</td>' +
-                      (showH ? '<td class="num">' + fmtHours(m.hours) + '</td>' : '') +
-                      '<td class="num">' + fmtPLN(cat) + '</td>' +
-                      '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
-                      '<td class="num green-text">' + fmtPLN(after) + '</td>' +
-                    '</tr>'
-                  );
-                }).join("") +
-                '<tr class="a4-total-row">' +
-                  '<td>ŁĄCZNIE</td>' +
-                  (showH ? '<td class="num">' + fmtHours(t.totalHours) + '</td>' : '') +
-                  '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
-                  '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
-                  '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
-                '</tr>' +
-              '</tbody>' +
-            '</table>' +
-          '</div>' +
-          '<div class="a4-box">' +
-            '<div class="a4-sec-title">' + (secNum++) + '. Zestawienie wartości i rabat</div>' +
-            '<div class="a4-summary-row">' +
-              '<span>Wartość katalogowa</span>' +
-              '<strong>' + fmtPLN(t.catalogTotal) + '</strong>' +
-            '</div>' +
-            '<div class="a4-summary-row">' +
-              '<span>Przyznany rabat - ' + escapeHtml(state.discountName || "Rabat") + '</span>' +
-              '<strong style="color:var(--navy);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</strong>' +
-            '</div>' +
-            '<div class="a4-final-bar">' +
-              '<span class="a4-final-label">Kwota do zapłaty (po rabacie)</span>' +
-              '<span class="a4-final-val">' + fmtPLN(t.finalTotal) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '</div>' +
-          '<div class="a4-page-num">Strona 1 z 2</div>'
-        );
+          if (state.showSummary && state.execSummary.trim()) {
+            p1 += (
+              '<div class="a4-exec-box">' +
+                '<div class="a4-sec-title" style="margin-bottom:6px;">Podsumowanie zarządcze i cel wdrożenia</div>' +
+                '<div class="a4-prose">' + escapeHtml(state.execSummary) + '</div>' +
+              '</div>'
+            );
+          }
 
-        document.getElementById("a4Page1").innerHTML = p1;
-
-        var p2 = '<div>';
-
-        if (state.showStages && state.stages.length) {
-          p2 += (
+          var showH = !!state.showHoursOnOffer;
+          p1 += (
             '<div class="a4-section">' +
-              '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram realizacji (' + pluralEtapy(state.stages.length) + ')</div>' +
+              '<div class="a4-sec-title">' + (secNum++) + '. Zakres prac i moduły wdrożenia</div>' +
               '<table class="a4-table">' +
-                '<thead><tr><th style="width:16%;">Etap</th><th>Opis działań</th><th class="num" style="width:20%;">Szacowany czas</th></tr></thead>' +
+                '<thead><tr>' +
+                  '<th>Moduł</th>' +
+                  (showH ? '<th class="num">Czas</th>' : '') +
+                  '<th class="num">Wartość katalogowa</th>' +
+                  '<th class="num">Rabat</th>' +
+                  '<th class="num">Wartość po rabacie</th>' +
+                '</tr></thead>' +
                 '<tbody>' +
-                  state.stages.map(function(st) {
+                  state.modules.map(function(m) {
+                    var cat = (Number(m.hours) || 0) * t.rate;
+                    var after = Math.max(0, cat * (1 - t.pct / 100));
                     return (
                       '<tr>' +
-                        '<td><strong>' + escapeHtml(st.label) + '</strong></td>' +
-                        '<td>' + escapeHtml(st.desc) + '</td>' +
-                        '<td class="num">' + escapeHtml(st.time) + '</td>' +
+                        '<td>' + escapeHtml(m.name) + '</td>' +
+                        (showH ? '<td class="num">' + fmtHours(m.hours) + '</td>' : '') +
+                        '<td class="num">' + fmtPLN(cat) + '</td>' +
+                        '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+                        '<td class="num green-text">' + fmtPLN(after) + '</td>' +
                       '</tr>'
                     );
                   }).join("") +
+                  '<tr class="a4-total-row">' +
+                    '<td>ŁĄCZNIE</td>' +
+                    (showH ? '<td class="num">' + fmtHours(t.totalHours) + '</td>' : '') +
+                    '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
+                    '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+                    '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
+                  '</tr>' +
                 '</tbody>' +
               '</table>' +
-            '</div>'
+            '</div>' +
+            '<div class="a4-box">' +
+              '<div class="a4-sec-title">' + (secNum++) + '. Zestawienie wartości i rabat</div>' +
+              '<div class="a4-summary-row">' +
+                '<span>Wartość katalogowa</span>' +
+                '<strong>' + fmtPLN(t.catalogTotal) + '</strong>' +
+              '</div>' +
+              '<div class="a4-summary-row">' +
+                '<span>Przyznany rabat - ' + escapeHtml(state.discountName || "Rabat") + '</span>' +
+                '<strong style="color:var(--navy);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</strong>' +
+              '</div>' +
+              '<div class="a4-final-bar">' +
+                '<span class="a4-final-label">Kwota do zapłaty (po rabacie)</span>' +
+                '<span class="a4-final-val">' + fmtPLN(t.finalTotal) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="a4-page-num">Strona 1 z 2</div>'
           );
-        }
 
-        var hasSettlement = !!(state.settlementForm && state.settlementForm.trim());
-        var hasPayTerm = !!(state.paymentTerm && state.paymentTerm.trim());
+          document.getElementById("a4Page1").innerHTML = p1;
 
-        p2 += (
-          '<div class="a4-box">' +
-            '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram płatności - ' + escapeHtml(plan.title) + '</div>' +
-            plan.tranches.map(function(tr, idx) {
-              return (
-                '<div class="a4-summary-row" style="font-size:12.2px;">' +
-                  '<span>' + escapeHtml(tr.label) + '</span>' +
-                  '<strong>' + fmtPLN(trancheAmts[idx]) + '</strong>' +
-                '</div>'
-              );
-            }).join("") +
-            ((hasSettlement || hasPayTerm)
-              ? '<div class="a4-payment-meta">' +
-                  (hasSettlement ? '<div>Forma rozliczenia: <strong>' + escapeHtml(state.settlementForm) + '</strong></div>' : '') +
-                  (hasPayTerm ? '<div>Termin płatności: <strong>' + escapeHtml(state.paymentTerm) + '</strong></div>' : '') +
-                '</div>'
-              : '') +
-          '</div>'
-        );
+          var p2 = '<div>';
 
-        var supSec = secNum++;
-        var activeSupport = state.supportTerms.filter(function(s) { return s.trim(); });
-        p2 += (
-          '<div class="a4-box">' +
-            '<div class="a4-sec-title">' + supSec + '. Warunki wsparcia po wdrożeniu</div>' +
-            '<div class="a4-terms-grid">' +
-              activeSupport.map(function(txt, idx) {
+          if (state.showStages && state.stages.length) {
+            p2 += (
+              '<div class="a4-section">' +
+                '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram realizacji (' + pluralEtapy(state.stages.length) + ')</div>' +
+                '<table class="a4-table">' +
+                  '<thead><tr><th style="width:16%;">Etap</th><th>Opis działań</th><th class="num" style="width:20%;">Szacowany czas</th></tr></thead>' +
+                  '<tbody>' +
+                    state.stages.map(function(st) {
+                      return (
+                        '<tr>' +
+                          '<td><strong>' + escapeHtml(st.label) + '</strong></td>' +
+                          '<td>' + escapeHtml(st.desc) + '</td>' +
+                          '<td class="num">' + escapeHtml(st.time) + '</td>' +
+                        '</tr>'
+                      );
+                    }).join("") +
+                  '</tbody>' +
+                '</table>' +
+              '</div>'
+            );
+          }
+
+          var hasSettlement = !!(state.settlementForm && state.settlementForm.trim());
+          var hasPayTerm = !!(state.paymentTerm && state.paymentTerm.trim());
+
+          p2 += (
+            '<div class="a4-box">' +
+              '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram płatności - ' + escapeHtml(plan.title) + '</div>' +
+              plan.tranches.map(function(tr, idx) {
                 return (
-                  '<div class="a4-term-row">' +
-                    '<div class="a4-term-num">' + supSec + '.' + (idx + 1) + '.</div>' +
-                    '<div class="a4-term-text">' + escapeHtml(txt) + '</div>' +
+                  '<div class="a4-summary-row" style="font-size:12.2px;">' +
+                    '<span>' + escapeHtml(tr.label) + '</span>' +
+                    '<strong>' + fmtPLN(trancheAmts[idx]) + '</strong>' +
                   '</div>'
                 );
               }).join("") +
-            '</div>' +
-            '<div class="a4-extra-rate">' +
-              '<span>Stawka prac dodatkowych po wdrożeniu:</span>' +
-              '<span>' + fmtPLN(state.extraRate) + '/h</span>' +
-            '</div>' +
-          '</div>'
-        );
+              ((hasSettlement || hasPayTerm)
+                ? '<div class="a4-payment-meta">' +
+                    (hasSettlement ? '<div>Forma rozliczenia: <strong>' + escapeHtml(state.settlementForm) + '</strong></div>' : '') +
+                    (hasPayTerm ? '<div>Termin płatności: <strong>' + escapeHtml(state.paymentTerm) + '</strong></div>' : '') +
+                  '</div>'
+                : '') +
+            '</div>'
+          );
 
-        var activeRodo = state.rodoItems.filter(function(s) { return s.trim(); });
-        if (state.showRodo && activeRodo.length) {
-          var rodoSec = secNum++;
+          var supSec = secNum++;
+          var activeSupport = state.supportTerms.filter(function(s) { return s.trim(); });
           p2 += (
             '<div class="a4-box">' +
-              '<div class="a4-sec-title">' + rodoSec + '. Bezpieczeństwo offline, RODO i granice projektu</div>' +
+              '<div class="a4-sec-title">' + supSec + '. Warunki wsparcia po wdrożeniu</div>' +
               '<div class="a4-terms-grid">' +
-                activeRodo.map(function(txt, idx) {
+                activeSupport.map(function(txt, idx) {
                   return (
                     '<div class="a4-term-row">' +
-                      '<div class="a4-term-num">' + rodoSec + '.' + (idx + 1) + '.</div>' +
+                      '<div class="a4-term-num">' + supSec + '.' + (idx + 1) + '.</div>' +
                       '<div class="a4-term-text">' + escapeHtml(txt) + '</div>' +
                     '</div>'
                   );
                 }).join("") +
               '</div>' +
+              '<div class="a4-extra-rate">' +
+                '<span>Stawka prac dodatkowych po wdrożeniu:</span>' +
+                '<span>' + fmtPLN(state.extraRate) + '/h</span>' +
+              '</div>' +
             '</div>'
           );
-        }
 
-        if (state.showNextStep && state.nextStepText.trim()) {
+          var activeRodo = state.rodoItems.filter(function(s) { return s.trim(); });
+          if (state.showRodo && activeRodo.length) {
+            var rodoSec = secNum++;
+            p2 += (
+              '<div class="a4-box">' +
+                '<div class="a4-sec-title">' + rodoSec + '. Bezpieczeństwo offline, RODO i granice projektu</div>' +
+                '<div class="a4-terms-grid">' +
+                  activeRodo.map(function(txt, idx) {
+                    return (
+                      '<div class="a4-term-row">' +
+                        '<div class="a4-term-num">' + rodoSec + '.' + (idx + 1) + '.</div>' +
+                        '<div class="a4-term-text">' + escapeHtml(txt) + '</div>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>'
+            );
+          }
+
+          if (state.showNextStep && state.nextStepText.trim()) {
+            p2 += (
+              '<div class="a4-section">' +
+                '<div class="a4-sec-title">' + (secNum++) + '. Następny krok i akceptacja oferty</div>' +
+                '<div class="a4-prose">' + escapeHtml(state.nextStepText) + '</div>' +
+                '<div class="a4-sign-grid">' +
+                  '<div class="a4-sign-line">Data i podpis Zamawiającego</div>' +
+                  '<div class="a4-sign-line">Data i podpis Wykonawcy</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+
           p2 += (
-            '<div class="a4-section">' +
-              '<div class="a4-sec-title">' + (secNum++) + '. Następny krok i akceptacja oferty</div>' +
-              '<div class="a4-prose">' + escapeHtml(state.nextStepText) + '</div>' +
-              '<div class="a4-sign-grid">' +
-                '<div class="a4-sign-line">Data i podpis Zamawiającego</div>' +
-                '<div class="a4-sign-line">Data i podpis Wykonawcy</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="a4-footer-sig">' +
+                '<div class="sig-greeting">Z poważaniem | Mit freundlichen Grüßen</div>' +
+                '<div class="sig-body">' +
+                  '<div class="sig-top">' +
+                    avatarHtml +
+                    '<div>' +
+                      '<div style="font-size:15px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
+                      '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="sig-contacts">' +
+                    '<div><strong>Phone.</strong> +48 531 090 810</div>' +
+                    '<div><strong>Email.</strong> szuchmilski.biskupski@gmail.com</div>' +
+                    '<div><strong>Location.</strong> Leszno, Poland</div>' +
+                    '<div><strong>LinkedIn.</strong> linkedin.com/in/peter-szuchmilski-biskupski</div>' +
+                  '</div>' +
+                  '<div class="sig-bottom">Process Audits | Cost-Down Strategies | SAP &amp; ERP | Procurement, Logistics &amp; Supply Chain</div>' +
+                '</div>' +
               '</div>' +
+              '<div class="a4-page-num">Strona 2 z 2</div>' +
             '</div>'
           );
-        }
 
-        p2 += (
-          '</div>' +
-          '<div>' +
-            '<div class="a4-footer-sig">' +
-              '<div class="sig-greeting">Z poważaniem | Mit freundlichen Grüßen</div>' +
-              '<div class="sig-body">' +
-                '<div class="sig-top">' +
-                  avatarHtml +
-                  '<div>' +
-                    '<div style="font-size:15px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
-                    '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="sig-contacts">' +
-                  '<div><strong>Phone.</strong> +48 531 090 810</div>' +
-                  '<div><strong>Email.</strong> szuchmilski.biskupski@gmail.com</div>' +
-                  '<div><strong>Location.</strong> Leszno, Poland</div>' +
-                  '<div><strong>LinkedIn.</strong> linkedin.com/in/peter-szuchmilski-biskupski</div>' +
-                '</div>' +
-                '<div class="sig-bottom">Process Audits | Cost-Down Strategies | SAP &amp; ERP | Procurement, Logistics &amp; Supply Chain</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="a4-page-num">Strona 2 z 2</div>' +
-          '</div>'
-        );
-
-        document.getElementById("a4Page2").innerHTML = p2;
+          document.getElementById("a4Page2").innerHTML = p2;
+        } catch (e) {}
       }
 
       function renderAll() {
@@ -2185,7 +2221,7 @@
         },
         exportJSON: function() {
           saveState(false);
-          var payload = { app: "symulator-wyceny-psb", version: 23, savedAt: new Date().toISOString(), state: state };
+          var payload = { app: "symulator-wyceny-psb", version: 24, savedAt: new Date().toISOString(), state: state };
           var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
@@ -2226,8 +2262,7 @@
             lines.push(['"' + String(m.name || "").replace(/"/g, '""') + '"', fmtNum(m.hours, 1), fmtNum(cat, 2), t.pct + "%", fmtNum(after, 2)].join(";"));
           });
           lines.push(['"ŁĄCZNIE"', fmtNum(t.totalHours, 1), fmtNum(t.catalogTotal, 2), t.pct + "%", fmtNum(t.finalTotal, 2)].join(";"));
-          var blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+          var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = url;
@@ -2244,11 +2279,11 @@
           var styleText = document.querySelector("style") ? document.querySelector("style").innerHTML : "";
           var content = document.getElementById("a4ExportContainer").innerHTML;
           var docHtml =
-            "<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8" />" +
+            "<!DOCTYPE html><html lang=\"pl\"><head><meta charset=\"UTF-8\" />" +
             "<title>Oferta Handlowa - " + escapeHtml(state.clientName) + "</title>" +
             "<style>" + styleText + " body { background:#ffffff; padding:12px; } .a4-page { margin:0 auto 20px; }</style>" +
-            "</head><body><div class="a4-pages-wrap">" + content + "</div></body></html>";
-          var blob = new Blob(["﻿" + docHtml], { type: "text/html;charset=utf-8;" });
+            "</head><body><div class=\"a4-pages-wrap\">" + content + "</div></body></html>";
+          var blob = new Blob(["\uFEFF" + docHtml], { type: "text/html;charset=utf-8;" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           var safeClient = (state.clientName || "Klient").replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]+/g, "_");
