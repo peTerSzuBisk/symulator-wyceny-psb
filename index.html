@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symulator Wyceny i Rabatu - Peter Szuchmilski-Biskupski</title>
+  <style>
+    :root {
+      --navy: #28364E;
+      --navy-dark: #1d283b;
+      --navy-soft: #f1f4f9;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(40, 54, 78, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-accent {
+      border-left: 4px solid var(--navy);
+    }
+
+    .brand-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    button.btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--navy-dark);
+    }
+
+    button.btn-danger-ghost {
+      color: var(--muted);
+      border-color: var(--border);
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    button.btn-danger-ghost:hover {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+
+    button.btn-pill {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 5px;
+    }
+
+    .kpi-val.green {
+      color: var(--green);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px 12px;
+      text-align: center;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .sec-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--navy);
+      background: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbe3ee;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .rate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .rate-input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rate-input-box input {
+      width: 96px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .rate-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .rate-preset-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    table.data-table th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--navy);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.data-table th.center,
+    table.data-table td.center {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.data-table tr.total-row td {
+      font-weight: 700;
+      background: var(--navy-soft);
+      border-top: 2px solid var(--navy);
+      border-bottom: none;
+      padding: 12px 8px;
+    }
+
+    .green-text {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      color: var(--navy);
+    }
+
+    .stepper-val {
+      min-width: 48px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+    }
+
+    .add-module-bar {
+      margin-top: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+    }
+
+    .add-module-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .add-module-row input[type="text"] {
+      flex: 1 1 280px;
+      background: #ffffff;
+    }
+
+    .discount-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .choice-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .choice-card:hover {
+      border-color: var(--navy);
+    }
+
+    .choice-card.active {
+      border: 2px solid var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .choice-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .choice-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .choice-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .choice-card.active .choice-badge {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .choice-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .choice-amount {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-discount-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sub-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .reverse-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .reverse-row .field-wrap {
+      flex: 1 1 220px;
+    }
+
+    .reverse-result {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--navy-soft);
+      font-size: 13px;
+      color: var(--navy);
+      display: none;
+    }
+
+    .toggle-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+
+    .toggle-head input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    .toggle-head span {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .list-editor-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .list-num {
+      min-width: 24px;
+      padding-top: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+    }
+
+    .stage-editor-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 150px auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* LOGO & BRANDING PANEL */
+    .logo-studio {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .logo-studio-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-preview-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 44px;
+    }
+
+    .logo-size-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logo-size-readout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-size-readout input[type="number"] {
+      width: 78px;
+      text-align: center;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .save-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* OFFER A4 PREVIEW */
+    .a4-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .a4-pages-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .a4-page {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1122px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 6px 24px rgba(40, 54, 78, 0.10);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #1e293b;
+    }
+
+    .a4-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .a4-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-left: 3px solid var(--navy);
+      padding-left: 12px;
+    }
+
+    .a4-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .a4-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .a4-head-logo-only {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 44px;
+    }
+
+    .a4-head-logo-only img {
+      max-width: 280px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .a4-head-logo-empty {
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    .a4-meta-box {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: start;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+    }
+
+    .a4-meta-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .a4-meta-right {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .a4-doc-type {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+
+    .a4-meta-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .a4-meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .a4-exec-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 8px;
+      padding: 13px 16px;
+      background: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .a4-section {
+      margin-bottom: 16px;
+    }
+
+    .a4-sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+      margin-bottom: 9px;
+    }
+
+    .a4-prose {
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: #334155;
+      text-align: justify;
+      hyphens: none !important;
+      -webkit-hyphens: none !important;
+      -ms-hyphens: none !important;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    .a4-table th {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1.5px solid var(--navy);
+      text-align: left;
+    }
+
+    .a4-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .a4-table th.num, .a4-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .a4-table tr.a4-total-row td {
+      font-weight: 700;
+      border-top: 1.5px solid var(--navy);
+      border-bottom: none;
+      padding-top: 10px;
+    }
+
+    .a4-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .a4-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 12.8px;
+    }
+
+    .a4-payment-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .a4-payment-meta strong {
+      color: var(--navy);
+    }
+
+    .a4-final-bar {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .a4-final-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .a4-final-val {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .a4-terms-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .a4-term-row {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 6px;
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .a4-term-num {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .a4-term-text {
+      text-align: justify;
+      hyphens: none !important;
+      -webkit-hyphens: none !important;
+      -ms-hyphens: none !important;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .a4-extra-rate {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .a4-sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 14px;
+    }
+
+    .a4-sign-line {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 26px;
+    }
+
+    .a4-footer-sig {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sig-greeting {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .sig-body {
+      border-left: 3px solid var(--navy);
+      padding-left: 14px;
+    }
+
+    .sig-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .sig-contacts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 16px;
+      font-size: 11.2px;
+      color: #334155;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+
+    .sig-contacts strong {
+      color: var(--navy);
+    }
+
+    .sig-bottom {
+      font-size: 10.8px;
+      color: var(--muted);
+    }
+
+    .a4-page-num {
+      text-align: right;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+      .rate-presets { grid-template-columns: repeat(3, 1fr); }
+      .discount-grid { grid-template-columns: 1fr; }
+      .custom-discount-grid { grid-template-columns: 1fr; }
+      .form-2col { grid-template-columns: 1fr; }
+      .stage-editor-row { grid-template-columns: 1fr; }
+      .logo-size-row { grid-template-columns: 1fr; }
+      .a4-page { padding: 20px 18px; min-height: auto; }
+      .a4-head { flex-direction: column; align-items: flex-start; }
+      .a4-head-logo-only { justify-content: flex-start; }
+      .a4-meta-box { grid-template-columns: 1fr; }
+      .a4-meta-right { padding-left: 0; padding-top: 10px; border-left: none; border-top: 1px solid var(--border); }
+      .sig-contacts { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .app-wrap { max-width: none; }
+      .tab-panel { display: none !important; }
+      #panel-offer { display: block !important; }
+      .a4-pages-wrap { gap: 0; }
+      .a4-page {
+        box-shadow: none;
+        border: none;
+        max-width: none;
+        width: 210mm;
+        min-height: 296mm;
+        padding: 13mm 14mm;
+        page-break-after: always;
+      }
+      .a4-page:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="card card-accent brand-header no-print">
+      <div class="brand-left">
+        <div class="avatar-circle" id="headerAvatar">PSB</div>
+        <div>
+          <div class="brand-name">Peter Szuchmilski-Biskupski</div>
+          <div class="brand-sub">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-primary" id="btnPdfTop" data-action="download-pdf">Pobierz PDF (A4)</button>
+        <button type="button" data-action="print-offer">Drukuj / Zapisz PDF</button>
+        <button type="button" data-action="export-csv">Eksport CSV</button>
+        <button type="button" data-action="reset-all">Reset</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid no-print">
+      <div class="kpi-card">
+        <div class="kpi-label">Wartość katalogowa</div>
+        <div class="kpi-val" id="kpiCatalog">0,00 zł</div>
+        <div class="kpi-sub" id="kpiCatalogSub">0,0 h x 350,00 zł/h</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Przyznany rabat</div>
+        <div class="kpi-val" id="kpiDiscount">0,00 zł</div>
+        <div class="kpi-sub" id="kpiDiscountSub">Cena regularna (0%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Kwota dla klienta</div>
+        <div class="kpi-val green" id="kpiFinal">0,00 zł</div>
+        <div class="kpi-sub" id="kpiFinalSub">Efektywnie: 0,00 zł/h</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Harmonogram płatności</div>
+        <div class="kpi-val" style="font-size:16px; margin-top:8px;" id="kpiPayment">100% z dołu</div>
+        <div class="kpi-sub" id="kpiPaymentSub">0,00 zł</div>
+      </div>
+    </section>
+
+    <nav class="tabs-bar no-print">
+      <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="scope">1. Zakres prac i moduły</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="discount">2. Rabat i rentowność</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="terms">3. Harmonogram i warunki</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="offer">4. Oferta handlowa A4 / PDF</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section class="tab-panel active no-print" id="panel-scope">
+      <div class="card card-accent">
+        <div class="rate-top">
+          <div>
+            <div class="sec-title">Stawka godzinowa katalogowa (kalkulator wewnętrzny)</div>
+            <div class="sec-desc" style="margin-bottom:0;">Ustaw stawkę bazową suwakiem lub przyciskami. Stawka i czas nie pojawiają się domyślnie na ofercie A4.</div>
+          </div>
+          <div class="rate-input-box">
+            <input type="number" id="hourlyRateInput" data-input="hourly-rate" min="100" max="1000" step="10" />
+            <span style="font-weight:700; color:var(--navy); font-size:13px;">PLN/h</span>
+          </div>
+        </div>
+        <input type="range" id="hourlyRateSlider" data-input="hourly-rate" min="150" max="600" step="10" />
+        <div class="rate-presets" id="ratePresets">
+          <button type="button" class="rate-preset-btn" data-action="set-rate" data-rate="200">200 PLN/h</button>
+          <button type="button" class="rate-preset-btn" data-action="set-rate" data-rate="250">250 PLN/h</button>
+          <button type="button" class="rate-preset-btn" data-action="set-rate" data-rate="300">300 PLN/h</button>
+          <button type="button" class="rate-preset-btn" data-action="set-rate" data-rate="350">350 PLN/h</button>
+          <button type="button" class="rate-preset-btn" data-action="set-rate" data-rate="400">400 PLN/h</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Zakres prac i moduły wdrożenia</div>
+        <div class="sec-desc">Rabat z zakładki 2 zaciąga się automatycznie. Zmieniaj czas co 0,5 h przyciskami - i +.</div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:42%;">Moduł</th>
+                <th class="center">Czas</th>
+                <th class="num">Wartość katalogowa</th>
+                <th class="num">Rabat</th>
+                <th class="num">Kwota po rabacie</th>
+                <th class="center">Usuń</th>
+              </tr>
+            </thead>
+            <tbody id="modulesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="add-module-bar">
+          <label class="field-label" style="margin-bottom:0;">Dodaj nowy moduł do zakresu prac</label>
+          <div class="add-module-row">
+            <input type="text" id="newModuleName" placeholder="Wpisz nazwę nowego modułu..." />
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-action="step-new-module" data-delta="-0.5">-</button>
+              <span class="stepper-val" id="newModuleHoursLabel">2,0 h</span>
+              <button type="button" class="stepper-btn" data-action="step-new-module" data-delta="0.5">+</button>
+            </div>
+            <button type="button" class="btn-primary" data-action="add-module">Dodaj moduł</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="tab-panel no-print" id="panel-discount">
+      <div class="card card-accent">
+        <div class="sec-title">Wybór progu rabatowego</div>
+        <div class="sec-desc">Wybierz gotowy próg lub ustaw własny rabat procentowy poniżej.</div>
+        <div class="divider"></div>
+
+        <div class="discount-grid" id="discountPresetsGrid"></div>
+
+        <div class="custom-discount-grid">
+          <div class="sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <label class="field-label" style="margin-bottom:0;">Rabat indywidualny (%)</label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="number" id="customDiscountInput" data-input="custom-discount" min="0" max="100" step="1" style="width:76px; text-align:center; font-weight:700; background:#ffffff;" />
+                <span style="font-weight:700; color:var(--navy);">%</span>
+              </div>
+            </div>
+            <input type="range" id="customDiscountSlider" data-input="custom-discount" min="0" max="100" step="1" />
+            <div class="slider-scale">
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <label class="field-label">Nazwa aktualnego rabatu na ofercie</label>
+            <input type="text" id="discountNameInput" data-input="discount-name" style="background:#ffffff;" />
+            <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
+              Wyświetlana w punkcie 2 oferty handlowej A4. Przy rabacie indywidualnym możesz wpisać dowolną nazwę.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="sec-title">Kalkulator odwrotny</div>
+        <div class="sec-desc">Wpisz docelową kwotę dla klienta (PLN), aby sprawdzić wymagany rabat % i efektywną stawkę godzinową.</div>
+        <div class="reverse-row">
+          <div class="field-wrap">
+            <label class="field-label">Docelowa kwota końcowa (PLN)</label>
+            <input type="number" id="reverseTargetInput" data-input="reverse-target" min="0" step="50" placeholder="np. 3800" />
+          </div>
+          <button type="button" class="btn-primary" data-action="apply-reverse">Zastosuj ten rabat</button>
+        </div>
+        <div class="reverse-result" id="reverseResultBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Porównanie rentowności progów rabatowych</div>
+        <div class="sec-desc">Zestawienie kwoty dla klienta i efektywnej stawki godzinowej dla wszystkich progów oraz rabatu indywidualnego.</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Próg rabatowy</th>
+                <th class="num">Rabat</th>
+                <th class="num">Kwota rabatu</th>
+                <th class="num">Kwota dla klienta</th>
+                <th class="num">Efektywna stawka</th>
+                <th class="center">Wybór</th>
+              </tr>
+            </thead>
+            <tbody id="profitabilityTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="tab-panel no-print" id="panel-terms">
+      <div class="card card-accent">
+        <div class="sec-title">Dane projektu, klienta, logo i zapis zmian</div>
+        <div class="sec-desc">Podstawowe informacje, logo na ofercie A4 oraz zapisywanie ustawień w symulatorze.</div>
+        <div class="form-2col" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">Nazwa projektu</label>
+            <input type="text" id="projectNameInput" data-input="field" data-key="projectName" />
+          </div>
+          <div>
+            <label class="field-label">Klient / Gabinet</label>
+            <input type="text" id="clientNameInput" data-input="field" data-key="clientName" />
+          </div>
+          <div>
+            <label class="field-label">Data wystawienia</label>
+            <input type="date" id="issueDateInput" data-input="field" data-key="issueDate" />
+          </div>
+          <div>
+            <label class="field-label">Ważność oferty</label>
+            <input type="text" id="validityInput" data-input="field" data-key="validity" />
+          </div>
+        </div>
+
+        <div class="logo-studio">
+          <div class="logo-studio-top">
+            <div>
+              <label class="field-label" style="margin-bottom:2px;">Logo w ofercie handlowej A4</label>
+              <div style="font-size:12px; color:var(--muted);">Dodaj logo i dopasuj jego wielkość (wysokość w pikselach).</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input type="file" id="logoUploadInput" data-change="logo-file" accept="image/*" style="display:none;" />
+              <button type="button" data-action="upload-logo-trigger">Dodaj logo</button>
+              <button type="button" class="btn-danger-ghost" data-action="clear-logo">Usuń logo</button>
+              <div class="logo-preview-chip" id="logoPreviewChip">
+                <span style="font-size:12px; color:var(--muted);">Brak logo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="logo-size-row">
+            <div>
+              <label class="field-label" style="margin-bottom:6px;">Wielkość logo na ofercie A4 (wysokość)</label>
+              <input type="range" id="logoHeightSlider" data-input="logo-height" min="24" max="150" step="2" />
+              <div class="slider-scale">
+                <span>24 px</span>
+                <span>88 px</span>
+                <span>150 px</span>
+              </div>
+            </div>
+            <div class="logo-size-readout">
+              <input type="number" id="logoHeightInput" data-input="logo-height" min="16" max="180" step="2" />
+              <span style="font-weight:700; color:var(--navy); font-size:12px;">px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <label class="toggle-head" style="margin-bottom:0;">
+            <input type="checkbox" id="showHoursOnOfferChk" data-change="field-check" data-key="showHoursOnOffer" />
+            <span style="font-size:13px;">Pokaż kolumnę „Czas (h)” na ofercie A4 (domyślnie ukryta dla klienta)</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="file" id="avatarUploadInput" data-change="avatar-file" accept="image/*" style="display:none;" />
+            <button type="button" data-action="upload-avatar-trigger">Wgraj zdjęcie portretowe</button>
+            <button type="button" data-action="restore-avatar">Zdjęcie PSB</button>
+            <button type="button" class="btn-danger-ghost" data-action="clear-avatar">Monogram PSB</button>
+          </div>
+        </div>
+
+        <div class="save-strip">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button type="button" class="btn-primary" data-action="save-now">Zapisz aktualne zmiany</button>
+            <button type="button" data-action="save-baseline">Ustaw jako punkt wyjścia (Reset)</button>
+            <input type="file" id="jsonUploadInput" data-change="json-file" accept="application/json,.json" style="display:none;" />
+            <button type="button" data-action="export-json">Zapisz do pliku (JSON)</button>
+            <button type="button" data-action="import-json-trigger">Wczytaj z pliku (JSON)</button>
+            <span class="status-note" id="saveStatusMsg"></span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">
+            Zapisz konfigurację do pliku JSON, aby wczytać ją później na dowolnym urządzeniu.
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-accent">
+        <div class="sec-title">Harmonogram płatności i forma rozliczenia</div>
+        <div class="sec-desc">Kwoty transz przeliczają się automatycznie od kwoty końcowej po rabacie.</div>
+        <div class="divider"></div>
+
+        <div class="discount-grid" id="paymentPlansGrid"></div>
+
+        <div class="form-2col" style="margin-top:12px;">
+          <div>
+            <label class="field-label">Forma rozliczenia na ofercie</label>
+            <select id="settlementFormSelect" data-change="field-select" data-key="settlementForm">
+              <option value="Umowa o dzieło z udzieleniem bezterminowej licencji na własny użytek">Umowa o dzieło z udzieleniem bezterminowej licencji na własny użytek</option>
+              <option value="Umowa o dzieło z przeniesieniem majątkowych praw autorskich">Umowa o dzieło z przeniesieniem majątkowych praw autorskich</option>
+              <option value="Rachunek bez VAT (działalność nierejestrowana)">Rachunek bez VAT (działalność nierejestrowana)</option>
+              <option value="Faktura VAT (rozliczenie B2B)">Faktura VAT (rozliczenie B2B)</option>
+              <option value="">Nie wyświetlaj formy rozliczenia na ofercie</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Termin płatności</label>
+            <input type="text" id="paymentTermInput" data-input="field" data-key="paymentTerm" placeholder="np. 14 dni od daty wystawienia dokumentu" />
+            <div class="quick-pills">
+              <button type="button" class="btn-pill" data-action="set-payment-term" data-term="7 dni od daty wystawienia dokumentu">7 dni</button>
+              <button type="button" class="btn-pill" data-action="set-payment-term" data-term="14 dni od daty wystawienia dokumentu">14 dni</button>
+              <button type="button" class="btn-pill" data-action="set-payment-term" data-term="21 dni od daty wystawienia dokumentu">21 dni</button>
+              <button type="button" class="btn-pill" data-action="set-payment-term" data-term="Płatność w dniu odbioru wdrożenia">W dniu odbioru</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="toggle-head">
+          <input type="checkbox" id="showSummaryChk" data-change="field-check" data-key="showSummary" />
+          <span>Pokaż „Podsumowanie zarządcze i cel wdrożenia”</span>
+        </label>
+        <textarea id="execSummaryInput" data-input="field" data-key="execSummary"></textarea>
+      </div>
+
+      <div class="card card-accent">
+        <label class="toggle-head">
+          <input type="checkbox" id="showStagesChk" data-change="field-check" data-key="showStages" />
+          <span id="stagesToggleLabel">Pokaż „Harmonogram realizacji (4 etapy)”</span>
+        </label>
+        <div class="divider" style="margin-top:0;"></div>
+        <div id="stagesEditorContainer"></div>
+        <button type="button" data-action="add-stage">+ Dodaj etap</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Warunki wsparcia po wdrożeniu</div>
+        <div class="sec-desc">Edytowalne zapisy wyświetlane w punkcie warunków wsparcia na ofercie A4.</div>
+        <div id="supportEditorContainer"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:10px;">
+          <button type="button" data-action="add-support">+ Dodaj warunek wsparcia</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label class="field-label" style="margin-bottom:0;">Stawka prac dodatkowych (PLN/h)</label>
+            <input type="number" id="extraRateInput" data-input="extra-rate" min="0" step="10" style="width:96px; text-align:center; font-weight:700;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="toggle-head">
+          <input type="checkbox" id="showRodoChk" data-change="field-check" data-key="showRodo" />
+          <span>Pokaż „Bezpieczeństwo offline, RODO i granice projektu (Poza zakresem)”</span>
+        </label>
+        <div class="divider" style="margin-top:0;"></div>
+        <div id="rodoEditorContainer"></div>
+        <button type="button" data-action="add-rodo">+ Dodaj punkt RODO / Poza zakresem</button>
+      </div>
+
+      <div class="card">
+        <label class="toggle-head">
+          <input type="checkbox" id="showNextStepChk" data-change="field-check" data-key="showNextStep" />
+          <span>Pokaż „Następny krok i akceptacja oferty”</span>
+        </label>
+        <textarea id="nextStepInput" data-input="field" data-key="nextStepText"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section class="tab-panel" id="panel-offer">
+      <div class="card a4-toolbar no-print">
+        <div>
+          <div class="sec-title" style="margin-bottom:2px;">Podgląd oferty handlowej A4 (2 strony)</div>
+          <div style="font-size:12px; color:var(--muted);">Gotowa do pobrania w PDF, HTML lub druku.</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn-primary" id="btnPdfOffer" data-action="download-pdf">Pobierz PDF (A4)</button>
+          <button type="button" data-action="download-html">Pobierz HTML do druku</button>
+          <button type="button" data-action="print-offer">Drukuj (przeglądarka)</button>
+        </div>
+      </div>
+
+      <div class="a4-pages-wrap" id="a4ExportContainer">
+        <div class="a4-page" id="a4Page1"></div>
+        <div class="a4-page" id="a4Page2"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      var STORAGE_KEY = "psb_executive_pricing_sim_v19";
+      var BASELINE_KEY = "psb_executive_pricing_baseline_v19";
+      var FALLBACK_KEYS = [
+        "psb_executive_pricing_sim_v18",
+        "psb_executive_pricing_sim_v17",
+        "psb_executive_pricing_sim_v16",
+        "psb_executive_pricing_sim_v15",
+        "psb_executive_pricing_sim_v14",
+        "psb_executive_pricing_sim_v13",
+        "psb_executive_pricing_sim_v12",
+        "psb_executive_pricing_sim_v11",
+        "psb_executive_pricing_sim_v10",
+        "psb_executive_pricing_sim_v9",
+        "psb_executive_pricing_sim_v8"
+      ];
+
+      var DEFAULT_AVATAR_URL = "data:image/jpeg;base64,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";
+
+      var DISCOUNT_PRESETS = [
+        { id: "p0",  pct: 0,  name: "Cena regularna",       desc: "Cena zgodna z cennikiem" },
+        { id: "p5",  pct: 5,  name: "Rabat powitalny",      desc: "Na początek współpracy" },
+        { id: "p10", pct: 10, name: "Rabat handlowy",       desc: "Korzystna cena zakupu" },
+        { id: "p15", pct: 15, name: "Rabat na dobry start", desc: "Więcej korzyści na start" },
+        { id: "p20", pct: 20, name: "Rabat partnerski",     desc: "Dla stałych klientów" },
+        { id: "p25", pct: 25, name: "Oferta specjalna",     desc: "Najlepsze warunki cenowe" }
+      ];
+
+      var PAYMENT_PLANS = [
+        {
+          id: "postpaid_100",
+          title: "100% z dołu (1 transza)",
+          desc: "Po zakończeniu prac i odbiorze wdrożenia.",
+          tranches: [
+            { label: "Transza 1 - Po zakończeniu prac i odbiorze wdrożenia (100%)", pct: 100 }
+          ]
+        },
+        {
+          id: "prepaid_100",
+          title: "100% z góry (1 transza)",
+          desc: "Płatność przed rozpoczęciem prac.",
+          tranches: [
+            { label: "Transza 1 - Płatność przed rozpoczęciem prac (100%)", pct: 100 }
+          ]
+        },
+        {
+          id: "split_40_60",
+          title: "40% / 60% (2 transze)",
+          desc: "40% zaliczka na start / 60% po odbiorze wdrożenia",
+          tranches: [
+            { label: "Transza 1 - Zaliczka na rozpoczęcie prac (40%)", pct: 40 },
+            { label: "Transza 2 - Po odbiorze końcowym wdrożenia (60%)", pct: 60 }
+          ]
+        },
+        {
+          id: "split_50_50",
+          title: "50% / 50% (2 transze)",
+          desc: "50% zaliczka na start / 50% po odbiorze wdrożenia",
+          tranches: [
+            { label: "Transza 1 - Zaliczka na rozpoczęcie prac (50%)", pct: 50 },
+            { label: "Transza 2 - Po odbiorze końcowym wdrożenia (50%)", pct: 50 }
+          ]
+        },
+        {
+          id: "split_30_40_30",
+          title: "30% / 40% / 30% (3 transze)",
+          desc: "30% start / 40% akceptacja wersji testowej / 30% po odbiorze wdrożenia",
+          tranches: [
+            { label: "Transza 1 - Zaliczka na start projektu (30%)", pct: 30 },
+            { label: "Transza 2 - Po akceptacji wersji testowej (40%)", pct: 40 },
+            { label: "Transza 3 - Po odbiorze końcowym wdrożenia (30%)", pct: 30 }
+          ]
+        }
+      ];
+
+      function getTodayISO() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function createDefaultState() {
+        return {
+          hourlyRate: 350,
+          discountPresetId: "custom",
+          discountPct: 50,
+          discountName: "Rabat indywidualny",
+          customDiscountPct: 50,
+          customDiscountName: "Rabat indywidualny",
+          paymentPlanId: "postpaid_100",
+          settlementForm: "Umowa o dzieło z udzieleniem bezterminowej licencji na własny użytek",
+          paymentTerm: "14 dni od daty wystawienia dokumentu",
+          projectName: "Dedykowana aplikacja rozliczeniowa tryb offline",
+          clientName: "lek.dent. Anna Rosuł",
+          issueDate: getTodayISO(),
+          validity: "14 dni",
+          extraRate: 350,
+          showHoursOnOffer: false,
+          showSummary: true,
+          execSummary: "Celem wdrożenia jest pełna automatyzacja miesięcznych rozliczeń prowizyjnych na podstawie danych z systemu FelgDent. Aplikacja zastępuje ręczne zestawienia w arkuszach i zapewnia przejrzysty podział rozliczeń na zabiegi nieprotetyczne 40% oraz protetyczne 45%, z uwzględnieniem kosztów technicznych i prowizji pośrednika. Rozwiązanie działa w 100% offline, bez abonamentu. Użytkownik samodzielnie zarządza stawkami, słownikiem zabiegów, pośrednikami i kosztami technicznymi.",
+          showStages: true,
+          stages: [
+            { label: "Etap 1", desc: "Analiza potrzeb, uzgodnienie reguł prowizyjnych i weryfikacja na danych fikcyjnych", time: "Tydzień 1" },
+            { label: "Etap 2", desc: "Budowa struktury, algorytmów rozliczeń oraz silnika importu FelgDent", time: "Tydzień 1 - 2" },
+            { label: "Etap 3", desc: "Testy akceptacyjne na danych testowych i do 2 rund poprawek w cenie", time: "Tydzień 2" },
+            { label: "Etap 4", desc: "Przekazanie wersji 100% offline, instrukcja obsługi i zdalne uruchomienie", time: "Tydzień 3" }
+          ],
+          supportTerms: [
+            "30 dni bezpłatnej opieki powdrożeniowej obejmującej poprawki ewentualnych błędów technicznych w ramach wdrożonego zakresu.",
+            "Prace dodatkowe, rozbudowa o nowe moduły lub dostosowanie do zmian zewnętrznych systemów (np. zmiany eksportu FelgDent) rozliczane są po akceptacji według stawki godzinowej prac dodatkowych.",
+            "Aplikacja przekazywana jest w bezpiecznym trybie 100% offline - pełna kontrola nad bazą danych i plikami pozostaje wyłącznie u Klienta.",
+            "W cenie wdrożenia zawarte jest przekazanie krótkiej instrukcji obsługi oraz zdalne uruchomienie aplikacji na docelowym urządzeniu."
+          ],
+          showRodo: true,
+          rodoItems: [
+            "Zakaz przesyłania prawdziwych danych pacjentów w trakcie prac: w fazie projektowania i testów wykorzystywane są wyłącznie dane fikcyjne. Realne zestawienia przetwarzane są wyłącznie lokalnie po odbiorze aplikacji w trybie offline.",
+            "Rozgraniczenie ról (Twórca vs Administrator): wykonawca dostarcza narzędzie wspierające bezpieczeństwo danych lokalnych (tryb offline, szyfrowane kopie zapasowe, możliwość pracy na numerach kart ID zgodnie z zasadą minimalizacji danych). Kwestie organizacyjne po stronie gabinetu (szyfrowanie dysku BitLocker, osobne konto Windows, umowy powierzenia z klinikami i wpis do RCP) pozostają w gestii Klienta.",
+            "Kopie zapasowe i hasło dostępu: aplikacja posiada funkcję eksportu zabezpieczonej kopii zapasowej, jednak obowiązek jej regularnego wykonywania na zewnętrznym nośniku spoczywa na użytkowniku. Ze względu na silne szyfrowanie lokalne wykonawca nie ma technicznej możliwości zresetowania zapomnianego hasła.",
+            "Poza zakresem oferty (wyceniane osobno): ręczne czyszczenie błędnych danych historycznych, zakup lub modernizacja sprzętu, utrzymanie systemu Windows (wspierane wersje Windows 10/11 64-bit) oraz dostosowanie do przyszłych zmian formatu eksportu w zewnętrznych programach."
+          ],
+          showNextStep: true,
+          nextStepText: "W celu akceptacji niniejszej oferty i uruchomienia prac proszę o potwierdzenie mailowe lub podpisanie dokumentu w terminie jego ważności. Po akceptacji rozpoczniemy Etap 1 zgodnie z uzgodnionym harmonogramem.",
+          avatarDataUrl: DEFAULT_AVATAR_URL,
+          logoDataUrl: "",
+          logoHeight: 54,
+          modules: [
+            { name: "1. Analiza procesów i wymagań biznesowych", hours: 2.5 },
+            { name: "2. Tworzenie struktury, budowanie logiki i algorytmu", hours: 3.5 },
+            { name: "3. Import danych z innego systemu (FelgDent - XLSX, CSV, HTML) i kosztów technicznych", hours: 3.5 },
+            { name: "4. Moduł rozliczeń (40% / 45%, blokada, pośrednicy, ryczałt) i kartoteka pacjentów", hours: 3.5 },
+            { name: "5. Projekt interfejsu (motywy jasny i ciemny) oraz widok mobile i desktop", hours: 2.0 },
+            { name: "6. Wersja 100% offline, bezpieczeństwo danych, testy i wdrożenie", hours: 3.0 }
+          ]
+        };
+      }
+
+      function clampPct(v) {
+        var n = parseFloat(v);
+        if (isNaN(n)) return 0;
+        return Math.max(0, Math.min(100, Math.round(n)));
+      }
+
+      function clampLogoHeight(v) {
+        var n = parseInt(v, 10);
+        if (isNaN(n)) return 54;
+        return Math.max(16, Math.min(180, n));
+      }
+
+      function normalizeState(rawObj) {
+        var def = createDefaultState();
+        var merged = Object.assign(def, rawObj || {});
+        if (!Array.isArray(merged.modules) || !merged.modules.length) {
+          merged.modules = createDefaultState().modules;
+        }
+        if (!Array.isArray(merged.stages)) {
+          merged.stages = createDefaultState().stages;
+        }
+        if (!Array.isArray(merged.supportTerms)) {
+          merged.supportTerms = createDefaultState().supportTerms;
+        }
+        if (!Array.isArray(merged.rodoItems)) {
+          merged.rodoItems = createDefaultState().rodoItems;
+        }
+        if (typeof merged.paymentTerm !== "string") {
+          merged.paymentTerm = def.paymentTerm;
+        }
+        if (typeof merged.logoDataUrl !== "string") {
+          merged.logoDataUrl = "";
+        }
+        if (typeof merged.avatarDataUrl !== "string") {
+          merged.avatarDataUrl = DEFAULT_AVATAR_URL;
+        }
+        merged.logoHeight = clampLogoHeight(merged.logoHeight);
+        merged.discountPct = clampPct(merged.discountPct);
+        merged.customDiscountPct = clampPct(
+          merged.customDiscountPct !== undefined ? merged.customDiscountPct : merged.discountPct
+        );
+        return merged;
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return normalizeState(JSON.parse(raw));
+          for (var i = 0; i < FALLBACK_KEYS.length; i++) {
+            var oldRaw = localStorage.getItem(FALLBACK_KEYS[i]);
+            if (oldRaw) {
+              var migrated = normalizeState(JSON.parse(oldRaw));
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch (err) {}
+              return migrated;
+            }
+          }
+          var baseRaw = localStorage.getItem(BASELINE_KEY);
+          if (baseRaw) return normalizeState(JSON.parse(baseRaw));
+        } catch (e) {
+          return createDefaultState();
+        }
+        return createDefaultState();
+      }
+
+      var state = loadState();
+      var newModuleHours = 2.0;
+
+      function setStatusNote(text) {
+        var el = document.getElementById("saveStatusMsg");
+        if (el) {
+          el.textContent = text;
+          setTimeout(function() { el.textContent = ""; }, 2800);
+        }
+      }
+
+      function saveState(showFeedback) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (showFeedback) setStatusNote("Zapisano zmiany");
+        } catch (e) {}
+      }
+
+      function fmtNum(val, decimals) {
+        var d = decimals === undefined ? 2 : decimals;
+        var num = Number(val) || 0;
+        var sign = num < 0 ? "-" : "";
+        var fixed = Math.abs(num).toFixed(d);
+        var parts = fixed.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return sign + parts.join(",");
+      }
+
+      function fmtPLN(val) {
+        return fmtNum(val, 2) + " zł";
+      }
+
+      function fmtHours(val) {
+        return fmtNum(val, 1) + " h";
+      }
+
+      function fmtDatePL(iso) {
+        if (!iso) return "";
+        var parts = String(iso).split("-");
+        if (parts.length !== 3) return iso;
+        return String(parts[2]).padStart(2, "0") + "." + String(parts[1]).padStart(2, "0") + "." + parts[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str === undefined || str === null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function pluralEtapy(n) {
+        if (n === 1) return "1 etap";
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return n + " etapy";
+        return n + " etapów";
+      }
+
+      function calcTotals() {
+        var totalHours = state.modules.reduce(function(sum, m) {
+          return sum + (Number(m.hours) || 0);
+        }, 0);
+        var rate = Number(state.hourlyRate) || 0;
+        var catalogTotal = totalHours * rate;
+        var pct = clampPct(state.discountPct);
+        var discountPln = catalogTotal * (pct / 100);
+        var finalTotal = Math.max(0, catalogTotal - discountPln);
+        var effectiveRate = totalHours > 0 ? finalTotal / totalHours : 0;
+        return {
+          totalHours: totalHours,
+          rate: rate,
+          catalogTotal: catalogTotal,
+          pct: pct,
+          discountPln: discountPln,
+          finalTotal: finalTotal,
+          effectiveRate: effectiveRate
+        };
+      }
+
+      function getActivePaymentPlan() {
+        for (var i = 0; i < PAYMENT_PLANS.length; i++) {
+          if (PAYMENT_PLANS[i].id === state.paymentPlanId) return PAYMENT_PLANS[i];
+        }
+        return PAYMENT_PLANS[0];
+      }
+
+      function calcTrancheAmounts(plan, finalTotal) {
+        var amounts = [];
+        var sumPrev = 0;
+        plan.tranches.forEach(function(t, idx) {
+          if (idx === plan.tranches.length - 1) {
+            amounts.push(Math.max(0, Math.round((finalTotal - sumPrev) * 100) / 100));
+          } else {
+            var val = Math.round(finalTotal * (t.pct / 100) * 100) / 100;
+            amounts.push(val);
+            sumPrev += val;
+          }
+        });
+        return amounts;
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach(function(p) {
+          p.classList.toggle("active", p.id === "panel-" + tabId);
+        });
+        if (tabId === "offer") renderOffer();
+      }
+
+      function renderAvatarMarkup() {
+        if (state.avatarDataUrl) {
+          return '<img src="' + state.avatarDataUrl + '" alt="Peter Szuchmilski-Biskupski" />';
+        }
+        return "PSB";
+      }
+
+      function updateAvatars() {
+        var el = document.getElementById("headerAvatar");
+        if (el) el.innerHTML = renderAvatarMarkup();
+      }
+
+      function renderLogoControls() {
+        var h = clampLogoHeight(state.logoHeight);
+        var slider = document.getElementById("logoHeightSlider");
+        var inp = document.getElementById("logoHeightInput");
+        if (slider && document.activeElement !== slider) {
+          slider.value = Math.max(24, Math.min(150, h));
+        }
+        if (inp && document.activeElement !== inp) {
+          inp.value = h;
+        }
+        var chip = document.getElementById("logoPreviewChip");
+        if (!chip) return;
+        if (state.logoDataUrl) {
+          var previewH = Math.min(56, Math.max(20, Math.round(h * 0.7)));
+          chip.innerHTML =
+            '<img src="' + state.logoDataUrl + '" alt="Logo" style="height:' + previewH + 'px; width:auto; object-fit:contain; display:block;" />' +
+            '<span style="font-size:11.5px; font-weight:600; color:var(--navy);">' + h + ' px</span>';
+        } else {
+          chip.innerHTML = '<span style="font-size:12px; color:var(--muted);">Brak logo (' + h + ' px)</span>';
+        }
+      }
+
+      function renderHeaderLogoOnly() {
+        var h = clampLogoHeight(state.logoHeight);
+        if (state.logoDataUrl) {
+          return (
+            '<div class="a4-head-logo-only">' +
+              '<img src="' + state.logoDataUrl + '" alt="Logo" style="height:' + h + 'px; width:auto;" />' +
+            '</div>'
+          );
+        }
+        return '<div class="a4-head-logo-only"><span class="a4-head-logo-empty">Logo (' + h + ' px)</span></div>';
+      }
+
+      function renderRateControls() {
+        var inp = document.getElementById("hourlyRateInput");
+        var slider = document.getElementById("hourlyRateSlider");
+        if (inp && document.activeElement !== inp) inp.value = state.hourlyRate;
+        if (slider && document.activeElement !== slider) {
+          slider.value = Math.max(150, Math.min(600, state.hourlyRate));
+        }
+        document.querySelectorAll(".rate-preset-btn").forEach(function(btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-rate")) === Number(state.hourlyRate));
+        });
+      }
+
+      function renderKPIs() {
+        var t = calcTotals();
+        var plan = getActivePaymentPlan();
+        var tranchesStr = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
+
+        document.getElementById("kpiCatalog").textContent = fmtPLN(t.catalogTotal);
+        document.getElementById("kpiCatalogSub").textContent = fmtHours(t.totalHours) + " x " + fmtPLN(t.rate) + "/h";
+
+        document.getElementById("kpiDiscount").textContent = t.discountPln > 0 ? "-" + fmtPLN(t.discountPln) : "0,00 zł";
+        document.getElementById("kpiDiscountSub").textContent = (state.discountName || "Rabat") + " (" + t.pct + "%)";
+
+        document.getElementById("kpiFinal").textContent = fmtPLN(t.finalTotal);
+        document.getElementById("kpiFinalSub").textContent = "Efektywnie: " + fmtPLN(t.effectiveRate) + "/h";
+
+        document.getElementById("kpiPayment").textContent = plan.title;
+        document.getElementById("kpiPaymentSub").textContent = tranchesStr;
+      }
+
+      function renderModulesTable() {
+        var t = calcTotals();
+        var tbody = document.getElementById("modulesTableBody");
+        var html = state.modules.map(function(m, idx) {
+          var cat = (Number(m.hours) || 0) * t.rate;
+          var after = Math.max(0, cat * (1 - t.pct / 100));
+          return (
+            '<tr>' +
+              '<td><input type="text" data-input="module-name" data-idx="' + idx + '" value="' + escapeHtml(m.name) + '" /></td>' +
+              '<td class="center">' +
+                '<div class="stepper">' +
+                  '<button type="button" class="stepper-btn" data-action="step-module" data-idx="' + idx + '" data-delta="-0.5">-</button>' +
+                  '<span class="stepper-val">' + fmtHours(m.hours) + '</span>' +
+                  '<button type="button" class="stepper-btn" data-action="step-module" data-idx="' + idx + '" data-delta="0.5">+</button>' +
+                '</div>' +
+              '</td>' +
+              '<td class="num">' + fmtPLN(cat) + '</td>' +
+              '<td class="num">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+              '<td class="num green-text">' + fmtPLN(after) + '</td>' +
+              '<td class="center"><button type="button" class="btn-danger-ghost" data-action="remove-module" data-idx="' + idx + '">Usuń</button></td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        html += (
+          '<tr class="total-row">' +
+            '<td>ŁĄCZNIE</td>' +
+            '<td class="center">' + fmtHours(t.totalHours) + '</td>' +
+            '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
+            '<td class="num">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+            '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
+            '<td></td>' +
+          '</tr>'
+        );
+
+        tbody.innerHTML = html;
+      }
+
+      function renderDiscountSection() {
+        var grid = document.getElementById("discountPresetsGrid");
+        grid.innerHTML = DISCOUNT_PRESETS.map(function(p) {
+          var isActive = state.discountPresetId === p.id;
+          return (
+            '<div class="choice-card ' + (isActive ? "active" : "") + '" data-action="select-discount" data-id="' + p.id + '">' +
+              '<div class="choice-head">' +
+                '<span class="choice-title">' + escapeHtml(p.name) + '</span>' +
+                '<span class="choice-badge">' + p.pct + '%</span>' +
+              '</div>' +
+              '<div class="choice-desc">' + escapeHtml(p.desc) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        var numInp = document.getElementById("customDiscountInput");
+        var slider = document.getElementById("customDiscountSlider");
+        var nameInp = document.getElementById("discountNameInput");
+        var sliderVal = state.discountPresetId === "custom" ? clampPct(state.customDiscountPct) : clampPct(state.discountPct);
+
+        if (numInp && document.activeElement !== numInp) numInp.value = sliderVal;
+        if (slider && document.activeElement !== slider) slider.value = sliderVal;
+        if (nameInp && document.activeElement !== nameInp) nameInp.value = state.discountName;
+
+        renderProfitabilityTable();
+        previewReverseCalc();
+      }
+
+      function renderProfitabilityTable() {
+        var t = calcTotals();
+        var rows = DISCOUNT_PRESETS.map(function(p) {
+          return {
+            name: p.name,
+            pct: p.pct,
+            isActive: state.discountPresetId === p.id,
+            action: "select-discount",
+            id: p.id
+          };
+        });
+
+        var customPct = clampPct(state.customDiscountPct);
+        var customLabel = state.customDiscountName && state.customDiscountName.trim()
+          ? state.customDiscountName.trim()
+          : "Rabat indywidualny";
+
+        rows.push({
+          name: customLabel + " (indywidualny)",
+          pct: customPct,
+          isActive: state.discountPresetId === "custom",
+          action: "select-custom-discount",
+          id: "custom"
+        });
+
+        document.getElementById("profitabilityTableBody").innerHTML = rows.map(function(r) {
+          var disc = t.catalogTotal * (r.pct / 100);
+          var fin = Math.max(0, t.catalogTotal - disc);
+          var eff = t.totalHours > 0 ? fin / t.totalHours : 0;
+          return (
+            '<tr style="' + (r.isActive ? "background:var(--navy-soft); font-weight:600;" : "") + '">' +
+              '<td>' + escapeHtml(r.name) + '</td>' +
+              '<td class="num">' + (r.pct > 0 ? "-" + r.pct + "%" : "0%") + '</td>' +
+              '<td class="num">' + (disc > 0 ? "-" + fmtPLN(disc) : "0,00 zł") + '</td>' +
+              '<td class="num green-text">' + fmtPLN(fin) + '</td>' +
+              '<td class="num">' + fmtPLN(eff) + '/h</td>' +
+              '<td class="center">' +
+                (r.isActive
+                  ? '<span style="font-size:12px; font-weight:700; color:var(--navy);">Aktywny</span>'
+                  : '<button type="button" data-action="' + r.action + '" data-id="' + r.id + '">Wybierz</button>') +
+              '</td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
+      function previewReverseCalc() {
+        var box = document.getElementById("reverseResultBox");
+        var inp = document.getElementById("reverseTargetInput");
+        if (!box || !inp) return;
+        var raw = inp.value;
+        if (raw === "") {
+          box.style.display = "none";
+          return;
+        }
+        var target = Math.max(0, parseFloat(raw) || 0);
+        var t = calcTotals();
+        if (t.catalogTotal <= 0) return;
+        var reqPct = Math.max(0, Math.min(100, Math.round((1 - target / t.catalogTotal) * 100)));
+        var effRate = t.totalHours > 0 ? target / t.totalHours : 0;
+        box.style.display = "block";
+        box.innerHTML =
+          "Wymagany rabat: <strong>" + reqPct + "%</strong> &nbsp;|&nbsp; Efektywna stawka: <strong>" + fmtPLN(effRate) + "/h</strong>";
+      }
+
+      function renderPaymentPlans() {
+        var t = calcTotals();
+        var grid = document.getElementById("paymentPlansGrid");
+        grid.innerHTML = PAYMENT_PLANS.map(function(plan) {
+          var isActive = state.paymentPlanId === plan.id;
+          var amts = calcTrancheAmounts(plan, t.finalTotal).map(fmtPLN).join(" / ");
+          return (
+            '<div class="choice-card ' + (isActive ? "active" : "") + '" data-action="select-payment" data-id="' + plan.id + '">' +
+              '<div class="choice-title" style="margin-bottom:4px;">' + escapeHtml(plan.title) + '</div>' +
+              '<div class="choice-desc">' + escapeHtml(plan.desc) + '</div>' +
+              '<div class="choice-amount">' + amts + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderStagesEditor() {
+        var lbl = document.getElementById("stagesToggleLabel");
+        if (lbl) lbl.textContent = "Pokaż „Harmonogram realizacji (" + pluralEtapy(state.stages.length) + ")”";
+        var cont = document.getElementById("stagesEditorContainer");
+        if (!state.stages.length) {
+          cont.innerHTML = '<div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Brak etapów. Kliknij „+ Dodaj etap”, aby dodać pierwszą pozycję.</div>';
+          return;
+        }
+        cont.innerHTML = state.stages.map(function(st, idx) {
+          return (
+            '<div class="stage-editor-row">' +
+              '<input type="text" data-input="stage-field" data-idx="' + idx + '" data-field="label" value="' + escapeHtml(st.label) + '" placeholder="np. Etap ' + (idx + 1) + '" />' +
+              '<input type="text" data-input="stage-field" data-idx="' + idx + '" data-field="desc" value="' + escapeHtml(st.desc) + '" placeholder="Opis działań w etapie..." />' +
+              '<input type="text" data-input="stage-field" data-idx="' + idx + '" data-field="time" value="' + escapeHtml(st.time) + '" placeholder="np. Tydzień 1" />' +
+              '<button type="button" class="btn-danger-ghost" data-action="remove-stage" data-idx="' + idx + '">Usuń</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderSupportEditor() {
+        var cont = document.getElementById("supportEditorContainer");
+        cont.innerHTML = state.supportTerms.map(function(txt, idx) {
+          return (
+            '<div class="list-editor-row">' +
+              '<div class="list-num">' + (idx + 1) + '.</div>' +
+              '<textarea data-input="support-term" data-idx="' + idx + '">' + escapeHtml(txt) + '</textarea>' +
+              '<button type="button" class="btn-danger-ghost" data-action="remove-support" data-idx="' + idx + '">Usuń</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderRodoEditor() {
+        var cont = document.getElementById("rodoEditorContainer");
+        cont.innerHTML = state.rodoItems.map(function(txt, idx) {
+          return (
+            '<div class="list-editor-row">' +
+              '<div class="list-num">' + (idx + 1) + '.</div>' +
+              '<textarea data-input="rodo-item" data-idx="' + idx + '">' + escapeHtml(txt) + '</textarea>' +
+              '<button type="button" class="btn-danger-ghost" data-action="remove-rodo" data-idx="' + idx + '">Usuń</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderTermsInputs() {
+        var setIfIdle = function(id, val) {
+          var el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val;
+        };
+        setIfIdle("projectNameInput", state.projectName);
+        setIfIdle("clientNameInput", state.clientName);
+        setIfIdle("issueDateInput", state.issueDate);
+        setIfIdle("validityInput", state.validity);
+        setIfIdle("paymentTermInput", state.paymentTerm);
+        setIfIdle("extraRateInput", state.extraRate);
+        setIfIdle("execSummaryInput", state.execSummary);
+        setIfIdle("nextStepInput", state.nextStepText);
+        document.getElementById("settlementFormSelect").value = state.settlementForm;
+        document.getElementById("showHoursOnOfferChk").checked = !!state.showHoursOnOffer;
+        document.getElementById("showSummaryChk").checked = !!state.showSummary;
+        document.getElementById("showStagesChk").checked = !!state.showStages;
+        document.getElementById("showRodoChk").checked = !!state.showRodo;
+        document.getElementById("showNextStepChk").checked = !!state.showNextStep;
+
+        renderLogoControls();
+        renderPaymentPlans();
+        renderStagesEditor();
+        renderSupportEditor();
+        renderRodoEditor();
+      }
+
+      function renderOffer() {
+        var t = calcTotals();
+        var plan = getActivePaymentPlan();
+        var trancheAmts = calcTrancheAmounts(plan, t.finalTotal);
+        var secNum = 1;
+        var avatarHtml = '<div class="a4-avatar">' + renderAvatarMarkup() + '</div>';
+        var headerLogoHtml = renderHeaderLogoOnly();
+
+        var p1 = (
+          '<div>' +
+            '<div class="a4-head">' +
+              '<div class="a4-head-left">' +
+                avatarHtml +
+                '<div>' +
+                  '<div style="font-size:17px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
+                  '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
+                '</div>' +
+              '</div>' +
+              headerLogoHtml +
+            '</div>' +
+            '<div class="a4-meta-box">' +
+              '<div class="a4-meta-left">' +
+                '<div><div class="a4-meta-lbl">Projekt</div><div class="a4-meta-val">' + escapeHtml(state.projectName) + '</div></div>' +
+                '<div><div class="a4-meta-lbl">Klient</div><div class="a4-meta-val">' + escapeHtml(state.clientName) + '</div></div>' +
+              '</div>' +
+              '<div class="a4-meta-right">' +
+                '<div class="a4-doc-type">OFERTA HANDLOWA</div>' +
+                '<div>Data wystawienia: <strong>' + escapeHtml(fmtDatePL(state.issueDate)) + '</strong></div>' +
+                '<div>Ważność oferty: <strong>' + escapeHtml(state.validity) + '</strong></div>' +
+              '</div>' +
+            '</div>'
+        );
+
+        if (state.showSummary && state.execSummary.trim()) {
+          p1 += (
+            '<div class="a4-exec-box">' +
+              '<div class="a4-sec-title" style="margin-bottom:6px;">Podsumowanie zarządcze i cel wdrożenia</div>' +
+              '<div class="a4-prose">' + escapeHtml(state.execSummary) + '</div>' +
+            '</div>'
+          );
+        }
+
+        var showH = !!state.showHoursOnOffer;
+        p1 += (
+          '<div class="a4-section">' +
+            '<div class="a4-sec-title">' + (secNum++) + '. Zakres prac i moduły wdrożenia</div>' +
+            '<table class="a4-table">' +
+              '<thead><tr>' +
+                '<th>Moduł</th>' +
+                (showH ? '<th class="num">Czas</th>' : '') +
+                '<th class="num">Wartość katalogowa</th>' +
+                '<th class="num">Rabat</th>' +
+                '<th class="num">Wartość po rabacie</th>' +
+              '</tr></thead>' +
+              '<tbody>' +
+                state.modules.map(function(m) {
+                  var cat = (Number(m.hours) || 0) * t.rate;
+                  var after = Math.max(0, cat * (1 - t.pct / 100));
+                  return (
+                    '<tr>' +
+                      '<td>' + escapeHtml(m.name) + '</td>' +
+                      (showH ? '<td class="num">' + fmtHours(m.hours) + '</td>' : '') +
+                      '<td class="num">' + fmtPLN(cat) + '</td>' +
+                      '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+                      '<td class="num green-text">' + fmtPLN(after) + '</td>' +
+                    '</tr>'
+                  );
+                }).join("") +
+                '<tr class="a4-total-row">' +
+                  '<td>ŁĄCZNIE</td>' +
+                  (showH ? '<td class="num">' + fmtHours(t.totalHours) + '</td>' : '') +
+                  '<td class="num">' + fmtPLN(t.catalogTotal) + '</td>' +
+                  '<td class="num" style="color:var(--muted);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</td>' +
+                  '<td class="num green-text">' + fmtPLN(t.finalTotal) + '</td>' +
+                '</tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div class="a4-box">' +
+            '<div class="a4-sec-title">' + (secNum++) + '. Zestawienie wartości i rabat</div>' +
+            '<div class="a4-summary-row">' +
+              '<span>Wartość katalogowa</span>' +
+              '<strong>' + fmtPLN(t.catalogTotal) + '</strong>' +
+            '</div>' +
+            '<div class="a4-summary-row">' +
+              '<span>Przyznany rabat - ' + escapeHtml(state.discountName || "Rabat") + '</span>' +
+              '<strong style="color:var(--navy);">' + (t.pct > 0 ? "-" + t.pct + "%" : "0%") + '</strong>' +
+            '</div>' +
+            '<div class="a4-final-bar">' +
+              '<span class="a4-final-label">Kwota do zapłaty (po rabacie)</span>' +
+              '<span class="a4-final-val">' + fmtPLN(t.finalTotal) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="a4-page-num">Strona 1 z 2</div>'
+        );
+
+        document.getElementById("a4Page1").innerHTML = p1;
+
+        var p2 = '<div>';
+
+        if (state.showStages && state.stages.length) {
+          p2 += (
+            '<div class="a4-section">' +
+              '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram realizacji (' + pluralEtapy(state.stages.length) + ')</div>' +
+              '<table class="a4-table">' +
+                '<thead><tr><th style="width:16%;">Etap</th><th>Opis działań</th><th class="num" style="width:20%;">Szacowany czas</th></tr></thead>' +
+                '<tbody>' +
+                  state.stages.map(function(st) {
+                    return (
+                      '<tr>' +
+                        '<td><strong>' + escapeHtml(st.label) + '</strong></td>' +
+                        '<td>' + escapeHtml(st.desc) + '</td>' +
+                        '<td class="num">' + escapeHtml(st.time) + '</td>' +
+                      '</tr>'
+                    );
+                  }).join("") +
+                '</tbody>' +
+              '</table>' +
+            '</div>'
+          );
+        }
+
+        var hasSettlement = !!(state.settlementForm && state.settlementForm.trim());
+        var hasPayTerm = !!(state.paymentTerm && state.paymentTerm.trim());
+
+        p2 += (
+          '<div class="a4-box">' +
+            '<div class="a4-sec-title">' + (secNum++) + '. Harmonogram płatności - ' + escapeHtml(plan.title) + '</div>' +
+            plan.tranches.map(function(tr, idx) {
+              return (
+                '<div class="a4-summary-row" style="font-size:12.2px;">' +
+                  '<span>' + escapeHtml(tr.label) + '</span>' +
+                  '<strong>' + fmtPLN(trancheAmts[idx]) + '</strong>' +
+                '</div>'
+              );
+            }).join("") +
+            ((hasSettlement || hasPayTerm)
+              ? '<div class="a4-payment-meta">' +
+                  (hasSettlement ? '<div>Forma rozliczenia: <strong>' + escapeHtml(state.settlementForm) + '</strong></div>' : '') +
+                  (hasPayTerm ? '<div>Termin płatności: <strong>' + escapeHtml(state.paymentTerm) + '</strong></div>' : '') +
+                '</div>'
+              : '') +
+          '</div>'
+        );
+
+        var supSec = secNum++;
+        var activeSupport = state.supportTerms.filter(function(s) { return s.trim(); });
+        p2 += (
+          '<div class="a4-box">' +
+            '<div class="a4-sec-title">' + supSec + '. Warunki wsparcia po wdrożeniu</div>' +
+            '<div class="a4-terms-grid">' +
+              activeSupport.map(function(txt, idx) {
+                return (
+                  '<div class="a4-term-row">' +
+                    '<div class="a4-term-num">' + supSec + '.' + (idx + 1) + '.</div>' +
+                    '<div class="a4-term-text">' + escapeHtml(txt) + '</div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>' +
+            '<div class="a4-extra-rate">' +
+              '<span>Stawka prac dodatkowych po wdrożeniu:</span>' +
+              '<span>' + fmtPLN(state.extraRate) + '/h</span>' +
+            '</div>' +
+          '</div>'
+        );
+
+        var activeRodo = state.rodoItems.filter(function(s) { return s.trim(); });
+        if (state.showRodo && activeRodo.length) {
+          var rodoSec = secNum++;
+          p2 += (
+            '<div class="a4-box">' +
+              '<div class="a4-sec-title">' + rodoSec + '. Bezpieczeństwo offline, RODO i granice projektu</div>' +
+              '<div class="a4-terms-grid">' +
+                activeRodo.map(function(txt, idx) {
+                  return (
+                    '<div class="a4-term-row">' +
+                      '<div class="a4-term-num">' + rodoSec + '.' + (idx + 1) + '.</div>' +
+                      '<div class="a4-term-text">' + escapeHtml(txt) + '</div>' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (state.showNextStep && state.nextStepText.trim()) {
+          p2 += (
+            '<div class="a4-section">' +
+              '<div class="a4-sec-title">' + (secNum++) + '. Następny krok i akceptacja oferty</div>' +
+              '<div class="a4-prose">' + escapeHtml(state.nextStepText) + '</div>' +
+              '<div class="a4-sign-grid">' +
+                '<div class="a4-sign-line">Data i podpis Zamawiającego</div>' +
+                '<div class="a4-sign-line">Data i podpis Wykonawcy</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        p2 += (
+          '</div>' +
+          '<div>' +
+            '<div class="a4-footer-sig">' +
+              '<div class="sig-greeting">Z poważaniem | Mit freundlichen Grüßen</div>' +
+              '<div class="sig-body">' +
+                '<div class="sig-top">' +
+                  avatarHtml +
+                  '<div>' +
+                    '<div style="font-size:15px; font-weight:700; color:var(--navy);">Peter Szuchmilski-Biskupski</div>' +
+                    '<div style="font-size:11.5px; color:var(--muted);">Executive Supply Chain &amp; Operations Advisor | Process Audit &amp; Cost-Down</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="sig-contacts">' +
+                  '<div><strong>Phone.</strong> +48 531 090 810</div>' +
+                  '<div><strong>Email.</strong> szuchmilski.biskupski@gmail.com</div>' +
+                  '<div><strong>Location.</strong> Leszno, Poland</div>' +
+                  '<div><strong>LinkedIn.</strong> linkedin.com/in/peter-szuchmilski-biskupski</div>' +
+                '</div>' +
+                '<div class="sig-bottom">Process Audits | Cost-Down Strategies | SAP &amp; ERP | Procurement, Logistics &amp; Supply Chain</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="a4-page-num">Strona 2 z 2</div>' +
+          '</div>'
+        );
+
+        document.getElementById("a4Page2").innerHTML = p2;
+      }
+
+      function renderAll() {
+        updateAvatars();
+        renderKPIs();
+        renderRateControls();
+        renderModulesTable();
+        renderDiscountSection();
+        renderTermsInputs();
+        renderOffer();
+      }
+
+      function loadScript(src) {
+        return new Promise(function(resolve, reject) {
+          if (document.querySelector('script[src="' + src + '"]')) {
+            resolve();
+            return;
+          }
+          var s = document.createElement("script");
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function downloadOfferPDF() {
+        switchTab("offer");
+        renderOffer();
+        var btns = [document.getElementById("btnPdfTop"), document.getElementById("btnPdfOffer")];
+        btns.forEach(function(b) { if (b) { b.disabled = true; b.textContent = "Generowanie PDF..."; } });
+
+        try {
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+
+          var jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+          if (!window.html2canvas || !jsPDFCtor) throw new Error("Brak bibliotek PDF");
+
+          var pdf = new jsPDFCtor({ orientation: "p", unit: "mm", format: "a4" });
+          var pages = [document.getElementById("a4Page1"), document.getElementById("a4Page2")];
+
+          for (var i = 0; i < pages.length; i++) {
+            var canvas = await window.html2canvas(pages[i], {
+              scale: 2,
+              useCORS: true,
+              backgroundColor: "#ffffff",
+              windowWidth: 900
+            });
+            var imgData = canvas.toDataURL("image/jpeg", 0.96);
+            var pageW = 210;
+            var pageH = 297;
+            var imgH = (canvas.height * pageW) / canvas.width;
+            var finalH = Math.min(imgH, pageH);
+            if (i > 0) pdf.addPage();
+            pdf.addImage(imgData, "JPEG", 0, 0, pageW, finalH);
+          }
+
+          var safeClient = (state.clientName || "Klient").replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]+/g, "_");
+          pdf.save("Oferta_Handlowa_" + safeClient + ".pdf");
+        } catch (err) {
+          window.print();
+        } finally {
+          btns.forEach(function(b) { if (b) { b.disabled = false; b.textContent = "Pobierz PDF (A4)"; } });
+        }
+      }
+
+      function downloadOfferHTML() {
+        renderOffer();
+        var styleText = document.querySelector("style") ? document.querySelector("style").innerHTML : "";
+        var content = document.getElementById("a4ExportContainer").innerHTML;
+        var docHtml =
+          "<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8" />" +
+          "<title>Oferta Handlowa - " + escapeHtml(state.clientName) + "</title>" +
+          "<style>" + styleText + " body { background:#ffffff; padding:12px; } .a4-page { margin:0 auto 20px; }</style>" +
+          "</head><body><div class="a4-pages-wrap">" + content + "</div></body></html>";
+        var blob = new Blob(["﻿" + docHtml], { type: "text/html;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var safeClient = (state.clientName || "Klient").replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]+/g, "_");
+        a.href = url;
+        a.download = "Oferta_Handlowa_" + safeClient + ".html";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportJSONConfig() {
+        saveState(false);
+        var payload = {
+          app: "symulator-wyceny-psb",
+          version: 19,
+          savedAt: new Date().toISOString(),
+          state: state
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var safeClient = (state.clientName || "szablon").replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]+/g, "_");
+        a.href = url;
+        a.download = "symulator-wyceny-" + safeClient + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatusNote("Zapisano do pliku JSON");
+      }
+
+      function importJSONConfig(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+          try {
+            var parsed = JSON.parse(String(reader.result || "{}"));
+            var incomingState = parsed && parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
+            state = normalizeState(incomingState);
+            saveState(false);
+            renderAll();
+            setStatusNote("Wczytano ustawienia z pliku JSON");
+          } catch (err) {
+            setStatusNote("Błąd odczytu pliku JSON");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      }
+
+      function exportCSV() {
+        var t = calcTotals();
+        var lines = [
+          ["Moduł", "Czas (h)", "Wartość katalogowa (PLN)", "Rabat (%)", "Kwota po rabacie (PLN)"].join(";")
+        ];
+        state.modules.forEach(function(m) {
+          var cat = (Number(m.hours) || 0) * t.rate;
+          var after = Math.max(0, cat * (1 - t.pct / 100));
+          lines.push([
+            '"' + String(m.name || "").replace(/"/g, '""') + '"',
+            fmtNum(m.hours, 1),
+            fmtNum(cat, 2),
+            t.pct + "%",
+            fmtNum(after, 2)
+          ].join(";"));
+        });
+        lines.push([
+          '"ŁĄCZNIE"',
+          fmtNum(t.totalHours, 1),
+          fmtNum(t.catalogTotal, 2),
+          t.pct + "%",
+          fmtNum(t.finalTotal, 2)
+        ].join(";"));
+
+        var blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "wycena-psb.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function setHourlyRateValue(val) {
+        var n = parseFloat(val);
+        if (isNaN(n) || n < 0) n = 0;
+        state.hourlyRate = n;
+        saveState(false);
+        renderKPIs();
+        renderRateControls();
+        renderModulesTable();
+        renderDiscountSection();
+        renderPaymentPlans();
+        renderOffer();
+      }
+
+      function setCustomDiscountValue(val) {
+        var pct = clampPct(val);
+        state.discountPresetId = "custom";
+        state.discountPct = pct;
+        state.customDiscountPct = pct;
+        if (!state.customDiscountName) state.customDiscountName = "Rabat indywidualny";
+        state.discountName = state.customDiscountName;
+        saveState(false);
+        renderKPIs();
+        renderModulesTable();
+        renderDiscountSection();
+        renderPaymentPlans();
+        renderOffer();
+      }
+
+      function setLogoHeightValue(val) {
+        state.logoHeight = clampLogoHeight(val);
+        saveState(false);
+        renderLogoControls();
+        renderOffer();
+      }
+
+      function bindEvents() {
+        document.addEventListener("click", function(e) {
+          var target = e.target.closest("[data-action]");
+          if (!target) return;
+          var action = target.getAttribute("data-action");
+
+          if (action === "switch-tab") {
+            switchTab(target.getAttribute("data-tab"));
+            return;
+          }
+          if (action === "set-rate") {
+            setHourlyRateValue(target.getAttribute("data-rate"));
+            return;
+          }
+          if (action === "step-module") {
+            var idx = Number(target.getAttribute("data-idx"));
+            var delta = parseFloat(target.getAttribute("data-delta"));
+            if (!state.modules[idx]) return;
+            state.modules[idx].hours = Math.max(0.5, Math.round((Number(state.modules[idx].hours) + delta) * 10) / 10);
+            saveState(false);
+            renderAll();
+            return;
+          }
+          if (action === "remove-module") {
+            var rIdx = Number(target.getAttribute("data-idx"));
+            if (state.modules.length <= 1) return;
+            state.modules.splice(rIdx, 1);
+            saveState(false);
+            renderAll();
+            return;
+          }
+          if (action === "step-new-module") {
+            var d = parseFloat(target.getAttribute("data-delta"));
+            newModuleHours = Math.max(0.5, Math.round((newModuleHours + d) * 10) / 10);
+            document.getElementById("newModuleHoursLabel").textContent = fmtHours(newModuleHours);
+            return;
+          }
+          if (action === "add-module") {
+            var inp = document.getElementById("newModuleName");
+            var name = inp.value.trim();
+            if (!name) { inp.focus(); return; }
+            state.modules.push({ name: name, hours: newModuleHours });
+            inp.value = "";
+            newModuleHours = 2.0;
+            document.getElementById("newModuleHoursLabel").textContent = fmtHours(newModuleHours);
+            saveState(false);
+            renderAll();
+            return;
+          }
+          if (action === "select-discount") {
+            var pid = target.getAttribute("data-id");
+            for (var i = 0; i < DISCOUNT_PRESETS.length; i++) {
+              if (DISCOUNT_PRESETS[i].id === pid) {
+                state.discountPresetId = DISCOUNT_PRESETS[i].id;
+                state.discountPct = DISCOUNT_PRESETS[i].pct;
+                state.discountName = DISCOUNT_PRESETS[i].name;
+                saveState(false);
+                renderAll();
+                return;
+              }
+            }
+            return;
+          }
+          if (action === "select-custom-discount") {
+            state.discountPresetId = "custom";
+            state.discountPct = clampPct(state.customDiscountPct);
+            state.discountName = state.customDiscountName || "Rabat indywidualny";
+            saveState(false);
+            renderAll();
+            return;
+          }
+          if (action === "apply-reverse") {
+            var raw = document.getElementById("reverseTargetInput").value;
+            if (raw === "") return;
+            var targetVal = Math.max(0, parseFloat(raw) || 0);
+            var totals = calcTotals();
+            if (totals.catalogTotal <= 0) return;
+            var reqPct = Math.max(0, Math.min(100, Math.round((1 - targetVal / totals.catalogTotal) * 100)));
+            setCustomDiscountValue(reqPct);
+            return;
+          }
+          if (action === "select-payment") {
+            state.paymentPlanId = target.getAttribute("data-id");
+            saveState(false);
+            renderKPIs();
+            renderPaymentPlans();
+            renderOffer();
+            return;
+          }
+          if (action === "set-payment-term") {
+            var termVal = target.getAttribute("data-term") || "";
+            state.paymentTerm = termVal;
+            var termInp = document.getElementById("paymentTermInput");
+            if (termInp) termInp.value = termVal;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (action === "add-stage") {
+            var nextNum = state.stages.length + 1;
+            state.stages.push({ label: "Etap " + nextNum, desc: "", time: "Tydzień " + nextNum });
+            saveState(false);
+            renderStagesEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "remove-stage") {
+            state.stages.splice(Number(target.getAttribute("data-idx")), 1);
+            saveState(false);
+            renderStagesEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "add-support") {
+            state.supportTerms.push("");
+            saveState(false);
+            renderSupportEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "remove-support") {
+            state.supportTerms.splice(Number(target.getAttribute("data-idx")), 1);
+            saveState(false);
+            renderSupportEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "add-rodo") {
+            state.rodoItems.push("");
+            saveState(false);
+            renderRodoEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "remove-rodo") {
+            state.rodoItems.splice(Number(target.getAttribute("data-idx")), 1);
+            saveState(false);
+            renderRodoEditor();
+            renderOffer();
+            return;
+          }
+          if (action === "upload-logo-trigger") {
+            document.getElementById("logoUploadInput").click();
+            return;
+          }
+          if (action === "clear-logo") {
+            state.logoDataUrl = "";
+            var lInp = document.getElementById("logoUploadInput");
+            if (lInp) lInp.value = "";
+            saveState(false);
+            renderLogoControls();
+            renderOffer();
+            return;
+          }
+          if (action === "upload-avatar-trigger") {
+            document.getElementById("avatarUploadInput").click();
+            return;
+          }
+          if (action === "restore-avatar") {
+            state.avatarDataUrl = DEFAULT_AVATAR_URL;
+            saveState(false);
+            updateAvatars();
+            renderOffer();
+            return;
+          }
+          if (action === "clear-avatar") {
+            state.avatarDataUrl = "";
+            saveState(false);
+            updateAvatars();
+            renderOffer();
+            return;
+          }
+          if (action === "save-now") {
+            saveState(true);
+            return;
+          }
+          if (action === "save-baseline") {
+            try {
+              localStorage.setItem(BASELINE_KEY, JSON.stringify(state));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              setStatusNote("Zapisano jako punkt wyjścia");
+            } catch (err) {}
+            return;
+          }
+          if (action === "export-json") {
+            exportJSONConfig();
+            return;
+          }
+          if (action === "import-json-trigger") {
+            var jInp = document.getElementById("jsonUploadInput");
+            if (jInp) {
+              jInp.value = "";
+              jInp.click();
+            }
+            return;
+          }
+          if (action === "download-pdf") {
+            downloadOfferPDF();
+            return;
+          }
+          if (action === "download-html") {
+            downloadOfferHTML();
+            return;
+          }
+          if (action === "print-offer") {
+            switchTab("offer");
+            setTimeout(function() { window.print(); }, 150);
+            return;
+          }
+          if (action === "export-csv") {
+            exportCSV();
+            return;
+          }
+          if (action === "reset-all") {
+            var savedAvatar = state.avatarDataUrl || DEFAULT_AVATAR_URL;
+            var savedLogo = state.logoDataUrl;
+            var savedLogoH = state.logoHeight;
+            try {
+              var customBase = localStorage.getItem(BASELINE_KEY);
+              state = customBase ? normalizeState(JSON.parse(customBase)) : createDefaultState();
+            } catch (err) {
+              state = createDefaultState();
+            }
+            if (!state.avatarDataUrl && savedAvatar) state.avatarDataUrl = savedAvatar;
+            if (!state.logoDataUrl && savedLogo) {
+              state.logoDataUrl = savedLogo;
+              state.logoHeight = savedLogoH;
+            }
+            saveState(false);
+            renderAll();
+          }
+        });
+
+        document.addEventListener("input", function(e) {
+          var el = e.target;
+          var kind = el.getAttribute("data-input");
+          if (!kind) return;
+
+          if (kind === "hourly-rate") {
+            setHourlyRateValue(el.value);
+            return;
+          }
+          if (kind === "module-name") {
+            var idx = Number(el.getAttribute("data-idx"));
+            if (!state.modules[idx]) return;
+            state.modules[idx].name = el.value;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "custom-discount") {
+            setCustomDiscountValue(el.value);
+            return;
+          }
+          if (kind === "discount-name") {
+            state.discountName = el.value;
+            if (state.discountPresetId === "custom") {
+              state.customDiscountName = el.value;
+            }
+            saveState(false);
+            renderKPIs();
+            renderProfitabilityTable();
+            renderOffer();
+            return;
+          }
+          if (kind === "logo-height") {
+            setLogoHeightValue(el.value);
+            return;
+          }
+          if (kind === "reverse-target") {
+            previewReverseCalc();
+            return;
+          }
+          if (kind === "field") {
+            var key = el.getAttribute("data-key");
+            if (!key) return;
+            state[key] = el.value;
+            saveState(false);
+            renderKPIs();
+            renderOffer();
+            return;
+          }
+          if (kind === "extra-rate") {
+            state.extraRate = Math.max(0, parseFloat(el.value) || 0);
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "stage-field") {
+            var sIdx = Number(el.getAttribute("data-idx"));
+            var field = el.getAttribute("data-field");
+            if (!state.stages[sIdx] || !field) return;
+            state.stages[sIdx][field] = el.value;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "support-term") {
+            state.supportTerms[Number(el.getAttribute("data-idx"))] = el.value;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "rodo-item") {
+            state.rodoItems[Number(el.getAttribute("data-idx"))] = el.value;
+            saveState(false);
+            renderOffer();
+          }
+        });
+
+        document.addEventListener("change", function(e) {
+          var el = e.target;
+          var kind = el.getAttribute("data-change");
+          if (!kind) return;
+
+          if (kind === "field-select") {
+            var sKey = el.getAttribute("data-key");
+            state[sKey] = el.value;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "field-check") {
+            var cKey = el.getAttribute("data-key");
+            state[cKey] = !!el.checked;
+            saveState(false);
+            renderOffer();
+            return;
+          }
+          if (kind === "logo-file") {
+            var lFile = el.files && el.files[0];
+            if (!lFile) return;
+            var lReader = new FileReader();
+            lReader.onload = function() {
+              state.logoDataUrl = String(lReader.result || "");
+              saveState(false);
+              renderLogoControls();
+              renderOffer();
+            };
+            lReader.readAsDataURL(lFile);
+            return;
+          }
+          if (kind === "avatar-file") {
+            var file = el.files && el.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function() {
+              state.avatarDataUrl = String(reader.result || "");
+              saveState(false);
+              updateAvatars();
+              renderOffer();
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+          if (kind === "json-file") {
+            var jFile = el.files && el.files[0];
+            if (jFile) importJSONConfig(jFile);
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
